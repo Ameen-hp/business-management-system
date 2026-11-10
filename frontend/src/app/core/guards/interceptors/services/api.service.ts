@@ -5,6 +5,18 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../enviroment';
 import { CustomerRequest, CustomerResponse } from '../../../../shared/models/customer.model';
 import { ProductRequest, ProductResponse } from '../../../../shared/models/product.model';
+import { InvoiceApiResponse } from '../../../../shared/models/InvoiceApiResponse.model';
+import { Payment } from '../../../../shared/models/Payments.model';
+import { LoginRequest, LoginResponse } from '../../../../shared/models/login.model';
+import { DashboardResponse } from '../../../../shared/models/dashboard.model';
+
+
+import {
+  Shipment,
+  EligibleShipmentOrder,
+  CreateShipmentRequest,
+  UpdateShipmentStatusRequest,
+} from '../../../../shared/models/shipment.model';
 import {
   OrderRequest,
   OrderResponse,
@@ -22,6 +34,10 @@ export interface DeleteProductsResponse {
   deletedCount: number;
 }
 
+export interface StripeCheckoutResponse {
+  checkoutUrl: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -32,7 +48,12 @@ export class ApiService {
   private productUrl = `${environment.apiUrl}/products`;
   private inventoryUrl = `${environment.apiUrl}/inventory`;
   private orderUrl = `${environment.apiUrl}/orders`;
-
+  private invoicesUrl = `${environment.apiUrl}/invoices`;
+  private readonly shipmentUrl = `${environment.apiUrl}/api/v1/shipments`;
+  private readonly paymentUrl = `${environment.apiUrl}/payments`;
+  private loginUrl = `${environment.apiUrl}/auth/login`;
+  private dashboardUrl = `${environment.apiUrl}/admin/dashboard`;
+  private readonly baseUrl = 'http://localhost:8081/api/v1';
   // ==================== CUSTOMER METHODS ====================
 
   // Create customer
@@ -62,9 +83,9 @@ export class ApiService {
 
   // ==================== PRODUCT METHODS ====================
 
-  // Create product
-  createProduct(request: ProductRequest): Observable<ProductResponse> {
-    return this.http.post<ProductResponse>(this.productUrl, request);
+  // Create product with image
+  createProduct(formData: FormData): Observable<ProductResponse> {
+    return this.http.post<ProductResponse>(this.productUrl, formData);
   }
 
   // Get all products
@@ -77,9 +98,9 @@ export class ApiService {
     return this.http.get<ProductResponse>(`${this.productUrl}/${id}`);
   }
 
-  // Update product
-  updateProduct(id: number, request: ProductRequest): Observable<ProductResponse> {
-    return this.http.put<ProductResponse>(`${this.productUrl}/${id}`, request);
+  // Update product details and optionally replace image
+  updateProduct(id: number, formData: FormData): Observable<ProductResponse> {
+    return this.http.put<ProductResponse>(`${this.productUrl}/${id}`, formData);
   }
 
   // Update product status
@@ -92,6 +113,12 @@ export class ApiService {
   // Delete product
   deleteProduct(id: number): Observable<void> {
     return this.http.delete<void>(`${this.productUrl}/${id}`);
+  }
+
+  getProductByLegalId(legalId: string) {
+    return this.http.get<ProductResponse>(
+      `${this.productUrl}/legal-id/${encodeURIComponent(legalId)}`,
+    );
   }
 
   // Add inside your existing ApiService class
@@ -166,4 +193,84 @@ export class ApiService {
 
     return this.http.patch<OrderResponse>(`${this.orderUrl}/${id}/status`, request);
   }
+
+  // Invoices methods
+
+  getAllInvoices() {
+    return this.http.get<InvoiceApiResponse[]>(`${this.invoicesUrl}`);
+  }
+
+  // email service method
+  sendInvoiceEmail(invoiceId: number) {
+    return this.http.post<{ message: string }>(
+      `${environment.apiUrl}/invoices/${invoiceId}/send-email`,
+      {},
+    );
+  }
+
+  // shipment methods
+
+  /**
+   * Load all saved shipments from the backend.
+   */
+  getShipments(): Observable<Shipment[]> {
+    return this.http.get<Shipment[]>(this.shipmentUrl);
+  }
+
+  /**
+   * Load orders eligible for shipment creation.
+   */
+  getEligibleShipmentOrders(): Observable<EligibleShipmentOrder[]> {
+    return this.http.get<EligibleShipmentOrder[]>(`${this.shipmentUrl}/eligible-orders`);
+  }
+
+  /**
+   * Create a shipment linked to an existing order.
+   */
+  createShipment(request: CreateShipmentRequest): Observable<Shipment> {
+    return this.http.post<Shipment>(this.shipmentUrl, request);
+  }
+
+  /**
+   * Update the shipment status.
+   */
+  updateShipmentStatus(
+    shipmentId: number,
+    request: UpdateShipmentStatusRequest,
+  ): Observable<Shipment> {
+    return this.http.put<Shipment>(`${this.shipmentUrl}/${shipmentId}/status`, request);
+  }
+
+  // Create Stripe checkout session
+  createCheckoutSession(orderId: number): Observable<StripeCheckoutResponse> {
+    return this.http.post<StripeCheckoutResponse>(`${this.orderUrl}/${orderId}/checkout`, {});
+  }
+
+  // Get all payment records
+  getAllPayments(): Observable<Payment[]> {
+    return this.http.get<Payment[]>(this.paymentUrl);
+  }
+
+  // Get a payment by ID
+  getPaymentById(id: number): Observable<Payment> {
+    return this.http.get<Payment>(`${this.paymentUrl}/${id}`);
+  }
+
+  // Get payments associated with an order
+  getPaymentsByOrderId(orderId: number): Observable<Payment[]> {
+    return this.http.get<Payment[]>(`${this.paymentUrl}/order/${orderId}`);
+  }
+
+
+  loginApi(request: LoginRequest): Observable<LoginResponse> {
+  return this.http.post<LoginResponse>(this.loginUrl, request);
+}
+
+// Get dashboard data for admin
+getDashboardData(): Observable<DashboardResponse> {
+  return this.http.get<DashboardResponse>(
+    `${this.baseUrl}/admin/dashboard`
+  );
+}
+
 }

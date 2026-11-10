@@ -1,0 +1,129 @@
+<div class="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+  <div class="mx-auto max-w-5xl">
+    <button
+      type="button"
+      class="mb-6 text-sm font-semibold text-blue-600 hover:underline"
+      (click)="goBack()"
+    >
+      ← Back to Products
+    </button>
+
+    @if (loading) {
+      <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+        <p class="text-slate-500">Loading product information...</p>
+      </div>
+    } @else if (errorMessage) {
+      <div class="rounded-2xl border border-red-200 bg-white p-6">
+        <h1 class="text-xl font-bold text-slate-800">Product Not Available</h1>
+        <p class="mt-2 break-words text-sm text-red-600">
+          {{ errorMessage }}
+        </p>
+        <button class="btn-primary mt-5" type="button" (click)="goBack()">
+          Return to Products
+        </button>
+      </div>
+    } @else if (product) {
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 px-5 py-6 sm:px-8">
+          <p class="text-xs font-semibold uppercase tracking-widest text-blue-600">
+            Legal Product Record
+          </p>
+          <h1 class="mt-2 break-words text-2xl font-bold text-slate-900 sm:text-3xl">
+            {{ product.name }}
+          </h1>
+          <p class="mt-2 break-all text-sm text-slate-500">Legal ID: {{ product.legalId }}</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 p-5 sm:p-8 md:grid-cols-[240px_1fr]">
+          <div
+            class="flex min-h-56 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-4"
+          >
+            @if (product.productImage && product.productImageContentType) {
+              <img
+                class="max-h-72 w-full object-contain"
+                [src]="
+                  'data:' + product.productImageContentType + ';base64,' + product.productImage
+                "
+                [alt]="product.name"
+              />
+            } @else {
+              <p class="text-sm text-slate-400">No product image</p>
+            }
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-3">
+              <span
+                class="rounded-full px-3 py-1 text-xs font-semibold"
+                [class.bg-green-100]="product.status === 'Active'"
+                [class.text-green-700]="product.status === 'Active'"
+                [class.bg-slate-100]="product.status === 'Inactive'"
+                [class.text-slate-600]="product.status === 'Inactive'"
+              >
+                {{ product.status }}
+              </span>
+              <span class="text-sm text-slate-500">
+                {{ product.category }}
+              </span>
+            </div>
+
+            <p class="mt-5 text-sm text-slate-500">Listed Price</p>
+            <p class="mt-1 text-3xl font-bold text-slate-900">
+              Rs. {{ product.price | number: '1.0-2' }}
+            </p>
+
+            <h2 class="mt-7 text-lg font-bold text-slate-800">Product Information</h2>
+
+            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div class="rounded-xl bg-slate-50 p-4">
+                <p class="text-xs text-slate-500">Product ID</p>
+                <p class="mt-1 break-all font-semibold text-slate-800">#{{ product.id }}</p>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 p-4">
+                <p class="text-xs text-slate-500">SKU</p>
+                <p class="mt-1 break-all font-semibold text-slate-800">
+                  {{ product.sku }}
+                </p>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 p-4">
+                <p class="text-xs text-slate-500">Legal ID</p>
+                <p class="mt-1 break-all font-semibold text-slate-800">
+                  {{ product.legalId || 'Not provided' }}
+                </p>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 p-4">
+                <p class="text-xs text-slate-500">Category</p>
+                <p class="mt-1 break-words font-semibold text-slate-800">
+                  {{ product.category }}
+                </p>
+              </div>
+            </div>
+
+            <h2 class="mt-7 text-lg font-bold text-slate-800">Description</h2>
+            <p class="mt-2 whitespace-pre-line break-words text-sm leading-7 text-slate-600">
+              {{ product.description || 'No description provided.' }}
+            </p>
+
+            <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <p class="text-xs text-slate-500">Created On</p>
+                <p class="mt-1 break-words text-sm font-medium text-slate-800">
+                  {{ product.createdOn ? (product.createdOn | date: 'medium') : 'Not available' }}
+                </p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500">Last Updated</p>
+                <p class="mt-1 break-words text-sm font-medium text-slate-800">
+                  {{ product.updatedOn ? (product.updatedOn | date: 'medium') : 'Not updated' }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

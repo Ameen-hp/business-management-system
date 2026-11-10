@@ -34,7 +34,49 @@ public class ProductEntity {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
-    @Column(length = 1000)
+    @Column(length = 100)
+    private String legalId;
+
+    @Lob
+    @Column(name = "product_image")
+    private byte[] productImage;
+
+	@Column(name = "product_image_content_type", length = 100)
+	 private String productImageContentType;
+	
+    public String getProductImageContentType() {
+		return productImageContentType;
+	}
+
+	public void setProductImageContentType(String productImageContentType) {
+		this.productImageContentType = productImageContentType;
+	}
+
+
+
+
+   
+    public String getLegalId() {
+		return legalId;
+	}
+
+	public void setLegalId(String legalId) {
+		this.legalId = legalId;
+	}
+
+	
+
+	public byte[] getProductImage() {
+		return productImage;
+	}
+
+	public void setProductImage(byte[] productImage) {
+		this.productImage = productImage;
+	}
+
+
+
+	@Column(length = 1000)
     private String description;
 
     @Column(nullable = false, length = 20)

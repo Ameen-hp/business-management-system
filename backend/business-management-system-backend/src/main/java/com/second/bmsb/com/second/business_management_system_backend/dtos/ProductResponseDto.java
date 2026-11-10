@@ -1,3 +1,4 @@
+
 package com.second.bmsb.com.second.business_management_system_backend.dtos;
 
 import java.math.BigDecimal;
@@ -11,92 +12,115 @@ import lombok.Setter;
 public class ProductResponseDto {
 
     private Long id;
-
     private String name;
-
     private String sku;
-
     private String category;
-
     private BigDecimal price;
-
     private String description;
 
-    private String status;
+    private String legalId;
+
+    // Base64-encoded image, not raw database bytes
+    private String productImage;
+    private String productImageContentType;
+
+    public String getProductImageContentType() {
+		return productImageContentType;
+	}
+
+	public void setProductImageContentType(String productImageContentType) {
+		this.productImageContentType = productImageContentType;
+	}
+
+	private String status;
+    private LocalDateTime createdOn;
+    private LocalDateTime updatedOn;
 
     public Long getId() {
-		return id;
-	}
+        return id;
+    }
 
-	public void setId(Long id) {
-		this.id = id;
-	}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public String getSku() {
-		return sku;
-	}
+    public String getSku() {
+        return sku;
+    }
 
-	public void setSku(String sku) {
-		this.sku = sku;
-	}
+    public void setSku(String sku) {
+        this.sku = sku;
+    }
 
-	public String getCategory() {
-		return category;
-	}
+    public String getCategory() {
+        return category;
+    }
 
-	public void setCategory(String category) {
-		this.category = category;
-	}
+    public void setCategory(String category) {
+        this.category = category;
+    }
 
-	public BigDecimal getPrice() {
-		return price;
-	}
+    public BigDecimal getPrice() {
+        return price;
+    }
 
-	public void setPrice(BigDecimal price) {
-		this.price = price;
-	}
+    public void setPrice(BigDecimal price) {
+        this.price = price;
+    }
 
-	public String getDescription() {
-		return description;
-	}
+    public String getDescription() {
+        return description;
+    }
 
-	public void setDescription(String description) {
-		this.description = description;
-	}
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
-	public String getStatus() {
-		return status;
-	}
+    public String getLegalId() {
+        return legalId;
+    }
 
-	public void setStatus(String status) {
-		this.status = status;
-	}
+    public void setLegalId(String legalId) {
+        this.legalId = legalId;
+    }
 
-	public LocalDateTime getCreatedOn() {
-		return createdOn;
-	}
+    public String getProductImage() {
+        return productImage;
+    }
 
-	public void setCreatedOn(LocalDateTime createdOn) {
-		this.createdOn = createdOn;
-	}
+    public void setProductImage(String productImage) {
+        this.productImage = productImage;
+    }
 
-	public LocalDateTime getUpdatedOn() {
-		return updatedOn;
-	}
+    public String getStatus() {
+        return status;
+    }
 
-	public void setUpdatedOn(LocalDateTime updatedOn) {
-		this.updatedOn = updatedOn;
-	}
+    public void setStatus(String status) {
+        this.status = status;
+    }
 
-	private LocalDateTime createdOn;
+    public LocalDateTime getCreatedOn() {
+        return createdOn;
+    }
 
-    private LocalDateTime updatedOn;
+    public void setCreatedOn(LocalDateTime createdOn) {
+        this.createdOn = createdOn;
+    }
+
+    public LocalDateTime getUpdatedOn() {
+        return updatedOn;
+    }
+
+    public void setUpdatedOn(LocalDateTime updatedOn) {
+        this.updatedOn = updatedOn;
+    }
 }

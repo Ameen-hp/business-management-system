@@ -1,4 +1,4 @@
-package com.second.bmsb;
+package com.second.bmsb.com.second.business_management_system_backend;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 

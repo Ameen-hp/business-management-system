@@ -5,7 +5,8 @@ import com.second.bmsb.com.second.business_management_system_backend.dtos.Produc
 import com.second.bmsb.com.second.business_management_system_backend.entities.ProductEntity;
 import com.second.bmsb.com.second.business_management_system_backend.exceptions.*;
 import com.second.bmsb.com.second.business_management_system_backend.repositories.ProductRepository;
-
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -29,7 +30,9 @@ public class ProductService {
 
     // Create product
     @Transactional
-    public ProductResponseDto createProduct(ProductRequestDto request) {
+    public ProductResponseDto createProduct(
+            ProductRequestDto request,
+            MultipartFile image) {
 
         validateRequest(request, true);
 
@@ -49,6 +52,16 @@ public class ProductService {
             product.setPrice(request.getPrice());
             product.setDescription(normalizeDescription(request.getDescription()));
 
+            product.setLegalId(
+                    request.getLegalId() == null
+                            ? null
+                            : request.getLegalId().trim()
+            );
+
+            product.setProductImage(getImageBytes(image));
+            if (image != null && !image.isEmpty()) {
+                product.setProductImageContentType(image.getContentType());
+            }
             // New products are Active unless a valid status is supplied.
             product.setStatus(
                     request.getStatus() == null
@@ -112,7 +125,8 @@ public class ProductService {
     @Transactional
     public ProductResponseDto updateProduct(
             Long id,
-            ProductRequestDto request) {
+            ProductRequestDto request,
+            MultipartFile image) {
 
         validateId(id);
         validateRequest(request, false);
@@ -135,6 +149,17 @@ public class ProductService {
             product.setCategory(request.getCategory().trim());
             product.setPrice(request.getPrice());
             product.setDescription(normalizeDescription(request.getDescription()));
+            product.setLegalId(
+                    request.getLegalId() == null
+                            ? null
+                            : request.getLegalId().trim()
+            );
+
+            // Replace the image only when a new image is uploaded.
+            if (image != null && !image.isEmpty()) {
+                product.setProductImage(getImageBytes(image));
+                product.setProductImageContentType(image.getContentType());
+            }
 
             if (request.getStatus() != null
                     && !request.getStatus().isBlank()) {
@@ -353,7 +378,72 @@ public long deleteProductsByCategory(String categoryName) {
         response.setStatus(product.getStatus());
         response.setCreatedOn(product.getCreatedOn());
         response.setUpdatedOn(product.getUpdatedOn());
+        response.setLegalId(product.getLegalId());
+        response.setProductImageContentType(product.getProductImageContentType());
+        response.setProductImage(
+                product.getProductImage() != null
+                        ? java.util.Base64.getEncoder()
+                            .encodeToString(product.getProductImage())
+                        : null
+        );
+        
+        System.out.println(
+        	    "ENTITY CONTENT TYPE = " + product.getProductImageContentType()
+        	);
 
         return response;
+    }
+    
+    @Transactional(readOnly = true)
+    public ProductResponseDto getProductByLegalId(String legalId) {
+        if (legalId == null || legalId.isBlank()) {
+            throw new IllegalArgumentException("Legal ID is required");
+        }
+
+        ProductEntity product = productRepository.findByLegalId(legalId.trim())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "No product found with Legal ID: " + legalId
+                        )
+                );
+
+        return mapToResponse(product);
+    }
+    
+//    image helper 
+    
+    private byte[] getImageBytes(MultipartFile image) {
+
+        if (image == null || image.isEmpty()) {
+            return null;
+        }
+
+        // Allow only common image formats.
+        String contentType = image.getContentType();
+
+        if (contentType == null ||
+                !(contentType.equalsIgnoreCase("image/jpeg")
+                        || contentType.equalsIgnoreCase("image/png")
+                        || contentType.equalsIgnoreCase("image/webp"))) {
+            throw new InvalidData(
+                    "Only JPEG, PNG, and WebP images are allowed"
+            );
+        }
+
+        // Limit upload size to 5 MB.
+        if (image.getSize() > 5 * 1024 * 1024) {
+            throw new InvalidData(
+                    "Product image must not exceed 5 MB"
+            );
+        }
+
+        try {
+            return image.getBytes();
+        } catch (IOException ex) {
+            log.error("Unable to read uploaded product image", ex);
+            throw new InvalidData(
+                    "Unable to read uploaded product image"
+            );
+        }
     }
 }

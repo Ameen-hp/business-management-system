@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -13,21 +13,28 @@ import { OrderResponse, OrderStatus } from '../../../shared/models/order.model';
   styleUrl: './orders.css',
 })
 export class OrdersComponent implements OnInit {
-  private apiService = inject(ApiService);
+  private readonly apiService = inject(ApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
-  // Search and filters
+  // ==================== SEARCH AND FILTERS ====================
+
   searchTerm = '';
-  statusFilter = 'All';
+  statusFilter: OrderStatus | 'All' = 'All';
 
-  // Data
+  // ==================== DATA ====================
+
   orders: OrderResponse[] = [];
   selectedOrder: OrderResponse | null = null;
 
-  // Loading and error states
+  // ==================== LOADING AND MESSAGES ====================
+
   loading = false;
   updatingOrderId: number | null = null;
+
   errorMessage = '';
   successMessage = '';
+
+  // ==================== ORDER STATUSES ====================
 
   readonly orderStatuses: OrderStatus[] = [
     'Pending',
@@ -47,21 +54,31 @@ export class OrdersComponent implements OnInit {
   loadOrders(): void {
     this.loading = true;
     this.errorMessage = '';
+    this.cdr.detectChanges();
 
     this.apiService.getAllOrders().subscribe({
-      next: (response) => {
+      next: (response: OrderResponse[]) => {
         this.orders = Array.isArray(response) ? response : [];
-        console.log('Orders loaded:', this.orders);
-        this.loading = false;
 
-        // Refresh the selected order with the latest backend data.
         if (this.selectedOrder) {
-          this.selectedOrder = this.orders.find((o) => o.id === this.selectedOrder?.id) ?? null;
+          this.selectedOrder =
+            this.orders.find((order) => order.id === this.selectedOrder?.id) ?? null;
         }
+
+        this.loading = false;
+        this.cdr.detectChanges();
+
+        console.log('Orders loaded:', this.orders.length);
       },
+
       error: (error) => {
+        console.error('Failed to load orders:', error);
+
+        this.orders = [];
         this.loading = false;
         this.errorMessage = error?.error?.message || 'Failed to load orders. Please try again.';
+
+        this.cdr.detectChanges();
       },
     });
   }
@@ -69,13 +86,13 @@ export class OrdersComponent implements OnInit {
   // ==================== SEARCH AND FILTER ====================
 
   get filteredOrders(): OrderResponse[] {
-    const term = this.searchTerm.trim().toLowerCase();
+    const term = (this.searchTerm ?? '').trim().toLowerCase();
 
     return this.orders.filter((order) => {
       const matchesSearch =
-        order.orderNumber.toLowerCase().includes(term) ||
-        order.customerName.toLowerCase().includes(term) ||
-        order.customerEmail.toLowerCase().includes(term);
+        (order.orderNumber ?? '').toLowerCase().includes(term) ||
+        (order.customerName ?? '').toLowerCase().includes(term) ||
+        (order.customerEmail ?? '').toLowerCase().includes(term);
 
       const matchesStatus = this.statusFilter === 'All' || order.status === this.statusFilter;
 
@@ -90,60 +107,70 @@ export class OrdersComponent implements OnInit {
   }
 
   get pendingOrders(): number {
-    return this.orders.filter((o) => o.status === 'Pending').length;
+    return this.orders.filter((order) => order.status === 'Pending').length;
   }
 
-  get processingOrders(): number {
-    return this.orders.filter((o) => o.status === 'Confirmed' || o.status === 'Processing').length;
+  get inProgressOrders(): number {
+    return this.orders.filter((order) =>
+      ['Confirmed', 'Processing', 'Shipped'].includes(order.status),
+    ).length;
   }
 
   get completedOrders(): number {
-    return this.orders.filter((o) => o.status === 'Completed').length;
+    return this.orders.filter((order) => order.status === 'Completed').length;
+  }
+
+  get cancelledOrders(): number {
+    return this.orders.filter((order) => order.status === 'Cancelled').length;
   }
 
   // ==================== ORDER TOTALS ====================
 
-  // Use the total calculated by the backend.
   getOrderTotal(order: OrderResponse): number {
     return order.totalAmount ?? 0;
   }
 
   getTotalItems(order: OrderResponse): number {
-    return (order.items ?? []).reduce((total, item) => total + item.quantity, 0);
+    return (order.items ?? []).reduce((total, item) => total + (Number(item.quantity) || 0), 0);
   }
 
   // ==================== ORDER DETAILS ====================
 
   viewOrder(order: OrderResponse): void {
     this.selectedOrder = order;
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.cdr.detectChanges();
   }
 
   closeDetails(): void {
     this.selectedOrder = null;
+    this.cdr.detectChanges();
   }
 
   // ==================== UPDATE ORDER STATUS ====================
 
   updateOrderStatus(order: OrderResponse, newStatus: OrderStatus): void {
-    if (this.updatingOrderId !== null) {
-      return;
-    }
-
-    if (order.status === newStatus) {
+    if (this.updatingOrderId !== null || order.status === newStatus) {
       return;
     }
 
     if (!this.isAllowedTransition(order.status, newStatus)) {
       this.errorMessage = `Order cannot move from ${order.status} to ${newStatus}.`;
+
+      this.cdr.detectChanges();
       return;
     }
 
     if (newStatus === 'Cancelled') {
-      const confirmed = confirm(
-        `Are you sure you want to cancel ${order.orderNumber}? Stock will be restored.`,
+      const confirmed = window.confirm(
+        `Are you sure you want to cancel order ${order.orderNumber}? ` +
+          'The ordered quantities will be restored to inventory.',
       );
 
       if (!confirmed) {
+        this.selectedOrder = { ...order };
+        this.cdr.detectChanges();
         return;
       }
     }
@@ -151,9 +178,10 @@ export class OrdersComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
     this.updatingOrderId = order.id;
+    this.cdr.detectChanges();
 
     this.apiService.updateOrderStatus(order.id, newStatus).subscribe({
-      next: (updatedOrder) => {
+      next: (updatedOrder: OrderResponse) => {
         this.orders = this.orders.map((existingOrder) =>
           existingOrder.id === updatedOrder.id ? updatedOrder : existingOrder,
         );
@@ -164,17 +192,38 @@ export class OrdersComponent implements OnInit {
 
         this.updatingOrderId = null;
         this.successMessage = `Order ${updatedOrder.orderNumber} updated to ${updatedOrder.status}.`;
+
+        this.cdr.detectChanges();
+
+        // Refresh the latest data from the backend.
+        this.loadOrders();
       },
+
       error: (error) => {
+        console.error('Failed to update order status:', error);
+
         this.updatingOrderId = null;
         this.errorMessage =
           error?.error?.message || 'Failed to update order status. Please try again.';
+
+        const latestOrder = this.orders.find((existingOrder) => existingOrder.id === order.id);
+
+        if (this.selectedOrder?.id === order.id && latestOrder) {
+          this.selectedOrder = { ...latestOrder };
+        }
+
+        this.cdr.detectChanges();
       },
     });
   }
 
-  // Keep frontend transitions consistent with the backend.
+  // ==================== ALLOWED ORDER STATUS TRANSITIONS ====================
+
   private isAllowedTransition(current: OrderStatus, next: OrderStatus): boolean {
+    if (current === next) {
+      return true;
+    }
+
     switch (current) {
       case 'Pending':
         return next === 'Confirmed' || next === 'Cancelled';
@@ -197,7 +246,6 @@ export class OrdersComponent implements OnInit {
     }
   }
 
-  // Options available for a particular order's status dropdown.
   getAvailableStatuses(order: OrderResponse): OrderStatus[] {
     return this.orderStatuses.filter(
       (status) => status === order.status || this.isAllowedTransition(order.status, status),

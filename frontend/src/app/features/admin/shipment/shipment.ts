@@ -1,40 +1,15 @@
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 
-type ShipmentStatus =
-  | 'Preparing'
-  | 'Ready to Dispatch'
-  | 'Dispatched'
-  | 'In Transit'
-  | 'Out for Delivery'
-  | 'Delivered'
-  | 'Delivery Failed'
-  | 'Returned';
-
-interface Shipment {
-  id: number;
-  shipmentNumber: string;
-  orderNumber: string;
-  customerName: string;
-  customerEmail: string;
-  deliveryAddress: string;
-  courier: string;
-  trackingNumber: string;
-  shipmentDate: string;
-  expectedDelivery: string;
-  packageCount: number;
-  weight: number;
-  status: ShipmentStatus;
-  notes: string;
-}
-
-interface OrderOption {
-  orderNumber: string;
-  customerName: string;
-  customerEmail: string;
-  deliveryAddress: string;
-}
+import {
+  Shipment,
+  ShipmentStatus,
+  EligibleShipmentOrder,
+  CreateShipmentRequest,
+  UpdateShipmentStatusRequest,
+} from '../../../shared/models/shipment.model';
 
 @Component({
   selector: 'app-shipments',
@@ -43,13 +18,28 @@ interface OrderOption {
   templateUrl: './shipment.html',
   styleUrl: './shipment.css',
 })
-export class ShipmentsComponent {
-  searchTerm = '';
-  statusFilter = 'All';
-  selectedShipment: Shipment | null = null;
-  showForm = false;
+export class ShipmentsComponent implements OnInit {
+  private readonly apiUrl = 'http://localhost:8081/api/v1/shipments';
 
-  shipmentStatuses: ShipmentStatus[] = [
+  shipments: Shipment[] = [];
+  availableOrders: EligibleShipmentOrder[] = [];
+
+  loading = false;
+  loadingOrders = false;
+  saving = false;
+
+  errorMessage = '';
+  successMessage = '';
+
+  searchTerm = '';
+  selectedStatus = 'All';
+
+  showCreateForm = false;
+  showDetailsModal = false;
+
+  selectedShipment: Shipment | null = null;
+
+  readonly shipmentStatuses: ShipmentStatus[] = [
     'Preparing',
     'Ready to Dispatch',
     'Dispatched',
@@ -60,256 +50,295 @@ export class ShipmentsComponent {
     'Returned',
   ];
 
-  couriers = ['TCS', 'Leopards Courier', 'M&P', 'Pakistan Post', 'Own Delivery'];
+  newShipment: CreateShipmentRequest = this.emptyShipmentForm();
 
-  // Demo orders that are available to create shipments for.
-  availableOrders: OrderOption[] = [
-    {
-      orderNumber: 'ORD-1006',
-      customerName: 'Bilal Ahmed',
-      customerEmail: 'bilal@example.com',
-      deliveryAddress: 'Gulshan-e-Iqbal, Karachi',
-    },
-    {
-      orderNumber: 'ORD-1007',
-      customerName: 'Fatima Noor',
-      customerEmail: 'fatima@example.com',
-      deliveryAddress: 'Johar Town, Lahore',
-    },
-    {
-      orderNumber: 'ORD-1008',
-      customerName: 'Hassan Ali',
-      customerEmail: 'hassan@example.com',
-      deliveryAddress: 'Blue Area, Islamabad',
-    },
-  ];
+  constructor(private readonly http: HttpClient) {}
 
-  shipments: Shipment[] = [
-    {
-      id: 1,
-      shipmentNumber: 'SHP-1001',
-      orderNumber: 'ORD-1001',
-      customerName: 'Ali Ahmed',
-      customerEmail: 'ali@example.com',
-      deliveryAddress: 'DHA Phase 5, Karachi',
-      courier: 'TCS',
-      trackingNumber: 'TCS-784512',
-      shipmentDate: '2026-10-08',
-      expectedDelivery: '2026-10-11',
-      packageCount: 1,
-      weight: 1.5,
-      status: 'In Transit',
-      notes: 'Handle package carefully.',
-    },
-    {
-      id: 2,
-      shipmentNumber: 'SHP-1002',
-      orderNumber: 'ORD-1002',
-      customerName: 'Sara Khan',
-      customerEmail: 'sara@example.com',
-      deliveryAddress: 'Johar Town, Lahore',
-      courier: 'Leopards Courier',
-      trackingNumber: 'LEO-452781',
-      shipmentDate: '2026-10-07',
-      expectedDelivery: '2026-10-10',
-      packageCount: 1,
-      weight: 2,
-      status: 'Out for Delivery',
-      notes: '',
-    },
-    {
-      id: 3,
-      shipmentNumber: 'SHP-1003',
-      orderNumber: 'ORD-1003',
-      customerName: 'Usman Malik',
-      customerEmail: 'usman@example.com',
-      deliveryAddress: 'Blue Area, Islamabad',
-      courier: 'M&P',
-      trackingNumber: 'MP-963258',
-      shipmentDate: '2026-10-05',
-      expectedDelivery: '2026-10-08',
-      packageCount: 2,
-      weight: 3.2,
-      status: 'Delivered',
-      notes: 'Delivered to customer.',
-    },
-    {
-      id: 4,
-      shipmentNumber: 'SHP-1004',
-      orderNumber: 'ORD-1004',
-      customerName: 'Ayesha Noor',
-      customerEmail: 'ayesha@example.com',
-      deliveryAddress: 'Model Town, Lahore',
-      courier: 'Own Delivery',
+  ngOnInit(): void {
+    this.loadShipments();
+    this.loadEligibleOrders();
+  }
+
+  // Create a fresh shipment form.
+  private emptyShipmentForm(): CreateShipmentRequest {
+    return {
+      orderId: 0,
+      deliveryAddress: '',
+      courier: '',
       trackingNumber: '',
-      shipmentDate: '2026-10-09',
-      expectedDelivery: '2026-10-12',
+      shipmentDate: new Date().toISOString().slice(0, 10),
+      expectedDelivery: '',
       packageCount: 1,
-      weight: 1,
-      status: 'Preparing',
+      weight: 0,
       notes: '',
-    },
-  ];
+    };
+  }
 
-  form = {
-    orderNumber: '',
-    courier: 'TCS',
-    trackingNumber: '',
-    deliveryAddress: '',
-    shipmentDate: '2026-10-09',
-    expectedDelivery: '',
-    packageCount: 1,
-    weight: 1,
-    notes: '',
-  };
+  // Load saved shipments from the backend.
+  loadShipments(): void {
+    this.loading = true;
+    this.errorMessage = '';
 
+    this.http.get<Shipment[]>(this.apiUrl).subscribe({
+      next: (data) => {
+        this.shipments = data ?? [];
+        this.loading = false;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.loading = false;
+        this.errorMessage = this.getErrorMessage(error, 'Unable to load shipments.');
+      },
+    });
+  }
+
+  // Load orders eligible for shipment creation.
+  loadEligibleOrders(): void {
+    this.loadingOrders = true;
+
+    this.http.get<EligibleShipmentOrder[]>(`${this.apiUrl}/eligible-orders`).subscribe({
+      next: (data) => {
+        this.availableOrders = data ?? [];
+        this.loadingOrders = false;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.availableOrders = [];
+        this.loadingOrders = false;
+        this.errorMessage = this.getErrorMessage(error, 'Unable to load eligible orders.');
+      },
+    });
+  }
+
+  // Dashboard summary counts.
+  get totalShipments(): number {
+    return this.shipments.length;
+  }
+
+  get deliveredShipments(): number {
+    return this.shipments.filter((shipment) => shipment.status === 'Delivered').length;
+  }
+
+  get inTransitShipments(): number {
+    return this.shipments.filter((shipment) =>
+      ['Dispatched', 'In Transit', 'Out for Delivery'].includes(shipment.status),
+    ).length;
+  }
+
+  get pendingShipments(): number {
+    return this.shipments.filter(
+      (shipment) => shipment.status === 'Preparing' || shipment.status === 'Ready to Dispatch',
+    ).length;
+  }
+
+  // Search and filter shipment records.
   get filteredShipments(): Shipment[] {
     const term = this.searchTerm.trim().toLowerCase();
 
     return this.shipments.filter((shipment) => {
       const matchesSearch =
         !term ||
-        shipment.shipmentNumber.toLowerCase().includes(term) ||
-        shipment.orderNumber.toLowerCase().includes(term) ||
-        shipment.customerName.toLowerCase().includes(term) ||
-        shipment.trackingNumber.toLowerCase().includes(term);
+        shipment.shipmentNumber?.toLowerCase().includes(term) ||
+        shipment.orderNumber?.toLowerCase().includes(term) ||
+        shipment.courier?.toLowerCase().includes(term) ||
+        shipment.trackingNumber?.toLowerCase().includes(term) ||
+        shipment.deliveryAddress?.toLowerCase().includes(term);
 
-      const matchesStatus = this.statusFilter === 'All' || shipment.status === this.statusFilter;
+      const matchesStatus =
+        this.selectedStatus === 'All' || shipment.status === this.selectedStatus;
 
       return matchesSearch && matchesStatus;
     });
   }
 
-  get totalShipments(): number {
-    return this.shipments.length;
-  }
-
-  get preparingCount(): number {
-    return this.shipments.filter((s) => ['Preparing', 'Ready to Dispatch'].includes(s.status))
-      .length;
-  }
-
-  get inTransitCount(): number {
-    return this.shipments.filter((s) =>
-      ['Dispatched', 'In Transit', 'Out for Delivery'].includes(s.status),
-    ).length;
-  }
-
-  get deliveredCount(): number {
-    return this.shipments.filter((s) => s.status === 'Delivered').length;
-  }
-
-  get remainingOrders(): OrderOption[] {
-    const usedOrderNumbers = new Set(this.shipments.map((s) => s.orderNumber));
-
-    return this.availableOrders.filter((order) => !usedOrderNumbers.has(order.orderNumber));
-  }
-
+  // Open the create shipment modal.
   openCreateForm(): void {
-    this.form = {
-      orderNumber: '',
-      courier: 'TCS',
-      trackingNumber: '',
-      deliveryAddress: '',
-      shipmentDate: '2026-10-09',
-      expectedDelivery: '',
-      packageCount: 1,
-      weight: 1,
-      notes: '',
-    };
+    this.newShipment = this.emptyShipmentForm();
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.showCreateForm = true;
 
-    this.showForm = true;
+    this.loadEligibleOrders();
   }
 
-  onOrderSelected(): void {
-    const order = this.availableOrders.find((item) => item.orderNumber === this.form.orderNumber);
-
-    if (order) {
-      this.form.deliveryAddress = order.deliveryAddress;
+  closeCreateForm(): void {
+    if (this.saving) {
+      return;
     }
+
+    this.showCreateForm = false;
   }
 
+  // Create and save a shipment in the database.
   createShipment(): void {
-    const order = this.availableOrders.find((item) => item.orderNumber === this.form.orderNumber);
-
-    if (!order) {
-      alert('Please select an order.');
+    if (this.saving) {
       return;
     }
 
-    if (!this.form.deliveryAddress.trim()) {
-      alert('Please enter the delivery address.');
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    if (!this.newShipment.orderId) {
+      this.errorMessage = 'Please select an eligible order.';
       return;
     }
 
-    if (!this.form.shipmentDate || !this.form.expectedDelivery) {
-      alert('Please enter both shipment and expected delivery dates.');
+    if (!this.newShipment.deliveryAddress.trim()) {
+      this.errorMessage = 'Delivery address is required.';
       return;
     }
 
-    if (this.form.expectedDelivery < this.form.shipmentDate) {
-      alert('Expected delivery cannot be earlier than the shipment date.');
+    if (!this.newShipment.courier.trim()) {
+      this.errorMessage = 'Courier name is required.';
       return;
     }
 
-    if (this.form.packageCount < 1 || this.form.weight <= 0) {
-      alert('Package count and weight must be greater than zero.');
+    if (!this.newShipment.shipmentDate || !this.newShipment.expectedDelivery) {
+      this.errorMessage = 'Please provide both shipment and expected delivery dates.';
       return;
     }
 
-    const nextId = Math.max(0, ...this.shipments.map((s) => s.id)) + 1;
+    if (this.newShipment.expectedDelivery < this.newShipment.shipmentDate) {
+      this.errorMessage = 'Expected delivery cannot be before the shipment date.';
+      return;
+    }
 
-    const shipment: Shipment = {
-      id: nextId,
-      shipmentNumber: `SHP-${1000 + nextId}`,
-      orderNumber: order.orderNumber,
-      customerName: order.customerName,
-      customerEmail: order.customerEmail,
-      deliveryAddress: this.form.deliveryAddress.trim(),
-      courier: this.form.courier,
-      trackingNumber: this.form.trackingNumber.trim(),
-      shipmentDate: this.form.shipmentDate,
-      expectedDelivery: this.form.expectedDelivery,
-      packageCount: this.form.packageCount,
-      weight: this.form.weight,
-      status: 'Preparing',
-      notes: this.form.notes.trim(),
+    if (
+      !Number.isInteger(Number(this.newShipment.packageCount)) ||
+      this.newShipment.packageCount < 1
+    ) {
+      this.errorMessage = 'Package count must be at least 1.';
+      return;
+    }
+
+    if (!Number.isFinite(Number(this.newShipment.weight)) || this.newShipment.weight <= 0) {
+      this.errorMessage = 'Weight must be greater than zero.';
+      return;
+    }
+
+    const payload: CreateShipmentRequest = {
+      ...this.newShipment,
+      orderId: Number(this.newShipment.orderId),
+      deliveryAddress: this.newShipment.deliveryAddress.trim(),
+      courier: this.newShipment.courier.trim(),
+      trackingNumber: (this.newShipment.trackingNumber ?? '').trim(),
+      notes: (this.newShipment.notes ?? '').trim(),
     };
 
-    this.shipments = [shipment, ...this.shipments];
-    this.showForm = false;
-    alert(`Shipment ${shipment.shipmentNumber} created successfully.`);
+    this.saving = true;
+
+    this.http.post<Shipment>(this.apiUrl, payload).subscribe({
+      next: () => {
+        this.saving = false;
+        this.showCreateForm = false;
+        this.successMessage = 'Shipment created successfully.';
+        this.newShipment = this.emptyShipmentForm();
+
+        this.loadShipments();
+        this.loadEligibleOrders();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.saving = false;
+        this.errorMessage = this.getErrorMessage(error, 'Unable to create shipment.');
+      },
+    });
   }
 
-  viewShipment(shipment: Shipment): void {
+  // Update shipment status through the backend API.
+  updateStatus(shipment: Shipment, status: ShipmentStatus): void {
+    if (this.saving || shipment.status === status) {
+      return;
+    }
+
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    const payload: UpdateShipmentStatusRequest = { status };
+
+    this.saving = true;
+
+    this.http.put<Shipment>(`${this.apiUrl}/${shipment.id}/status`, payload).subscribe({
+      next: (updatedShipment) => {
+        this.saving = false;
+
+        // Update the details modal if this shipment is open.
+        if (this.selectedShipment?.id === shipment.id && updatedShipment) {
+          this.selectedShipment = updatedShipment;
+        }
+
+        this.successMessage = 'Shipment status updated successfully.';
+
+        this.loadShipments();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.saving = false;
+
+        this.errorMessage = this.getErrorMessage(error, 'Unable to update shipment status.');
+
+        // Reload the saved status if the update fails.
+        this.loadShipments();
+      },
+    });
+  }
+
+  // Open the details modal.
+  viewDetails(shipment: Shipment): void {
     this.selectedShipment = shipment;
+    this.showDetailsModal = true;
   }
 
-  closeDetails(): void {
+  closeDetailsModal(): void {
+    this.showDetailsModal = false;
     this.selectedShipment = null;
   }
 
-  updateStatus(shipment: Shipment, newStatus: ShipmentStatus): void {
-    shipment.status = newStatus;
-
-    // Keep the open details modal in sync with the updated shipment.
-    if (this.selectedShipment?.id === shipment.id) {
-      this.selectedShipment = { ...shipment };
-    }
+  // Find the currently selected order.
+  get selectedOrder(): EligibleShipmentOrder | undefined {
+    return this.availableOrders.find((order) => order.id === Number(this.newShipment.orderId));
   }
 
-  statusClass(status: ShipmentStatus): string {
+  // Return the CSS class for each shipment status.
+  getStatusClass(status: ShipmentStatus): string {
     const classes: Record<ShipmentStatus, string> = {
-      Preparing: 'bg-amber-100 text-amber-800',
-      'Ready to Dispatch': 'bg-orange-100 text-orange-800',
-      Dispatched: 'bg-blue-100 text-blue-800',
-      'In Transit': 'bg-indigo-100 text-indigo-800',
-      'Out for Delivery': 'bg-violet-100 text-violet-800',
-      Delivered: 'bg-emerald-100 text-emerald-800',
+      Preparing: 'bg-yellow-100 text-yellow-800',
+      'Ready to Dispatch': 'bg-blue-100 text-blue-800',
+      Dispatched: 'bg-indigo-100 text-indigo-800',
+      'In Transit': 'bg-purple-100 text-purple-800',
+      'Out for Delivery': 'bg-orange-100 text-orange-800',
+      Delivered: 'bg-green-100 text-green-800',
       'Delivery Failed': 'bg-red-100 text-red-800',
-      Returned: 'bg-slate-200 text-slate-700',
+      Returned: 'bg-gray-100 text-gray-800',
     };
 
-    return classes[status];
+    return classes[status] ?? 'bg-gray-100 text-gray-800';
+  }
+
+  // Calculate the total quantity of all products in an order.
+  getTotalUnits(order: EligibleShipmentOrder): number {
+    return (order.items ?? []).reduce((total, item) => total + Number(item.quantity || 0), 0);
+  }
+
+  // Extract a useful error message from an HTTP response.
+  private getErrorMessage(error: HttpErrorResponse, fallback: string): string {
+    if (typeof error.error === 'string' && error.error.trim()) {
+      return error.error;
+    }
+
+    if (error.error?.message) {
+      return error.error.message;
+    }
+
+    if (error.status === 0) {
+      return (
+        'Cannot connect to the backend. ' + 'Check that the Spring Boot application is running.'
+      );
+    }
+
+    if (error.status === 404) {
+      return (
+        'The requested shipment API endpoint was not found. ' +
+        'Check the backend controller and URL.'
+      );
+    }
+
+    return fallback;
   }
 }

@@ -1,15 +1,21 @@
-<div class="space-y-6">
+<div class="min-h-screen space-y-6 bg-gray-50 p-4 sm:p-6 lg:p-8">
   <!-- Page Header -->
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold text-gray-900">My Orders</h1>
-      <p class="mt-1 text-sm text-gray-500">Track your purchases and order status.</p>
+      <p class="text-sm font-semibold uppercase tracking-widest text-indigo-600">Customer Portal</p>
+
+      <h1 class="mt-1 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">My Orders</h1>
+
+      <p class="mt-2 text-sm text-gray-500">
+        Track your purchases, review order details, and check order status.
+      </p>
     </div>
 
     <a
       routerLink="/customer/catalog"
-      class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-700"
+      class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-indigo-700 hover:shadow-md"
     >
+      <span aria-hidden="true">＋</span>
       Shop Products
     </a>
   </div>
@@ -17,196 +23,242 @@
   <!-- Success Message -->
   <div
     *ngIf="success"
-    class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700"
+    role="status"
+    class="flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
   >
-    {{ success }}
+    <span class="font-bold" aria-hidden="true">✓</span>
+    <p>{{ success }}</p>
   </div>
 
   <!-- Error Message -->
-  <div *ngIf="error" class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-    {{ error }}
+  <div
+    *ngIf="error"
+    role="alert"
+    class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+  >
+    <span class="font-bold" aria-hidden="true">!</span>
+    <p>{{ error }}</p>
   </div>
 
-  <!-- Loading -->
-  <div *ngIf="loading" class="rounded-xl border border-gray-200 bg-white p-10 text-center">
-    <p class="font-medium text-gray-700">Loading your orders...</p>
+  <!-- Loading State -->
+  <div
+    *ngIf="loading"
+    class="rounded-2xl border border-gray-200 bg-white px-5 py-14 text-center shadow-sm"
+  >
+    <div
+      class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-indigo-600"
+      role="status"
+      aria-label="Loading orders"
+    ></div>
+
+    <h2 class="mt-4 font-semibold text-gray-900">Loading your orders...</h2>
+
     <p class="mt-1 text-sm text-gray-500">Please wait while we retrieve your purchases.</p>
   </div>
 
   <!-- Empty Orders -->
   <div
     *ngIf="!loading && !error && orders.length === 0"
-    class="rounded-xl border border-gray-200 bg-white px-6 py-12 text-center"
+    class="rounded-2xl border border-gray-200 bg-white px-5 py-14 text-center shadow-sm"
   >
     <div
-      class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50 text-indigo-600"
+      class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-indigo-50 text-4xl"
+      aria-hidden="true"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="h-7 w-7"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        stroke-width="1.7"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="M3 3h2l2.4 12.2a2 2 0 002 1.6h8.8a2 2 0 002-1.6L22 8H6"
-        />
-        <circle cx="10" cy="21" r="1" />
-        <circle cx="18" cy="21" r="1" />
-      </svg>
+      🛍️
     </div>
 
-    <h2 class="mt-4 text-lg font-semibold text-gray-900">No orders found</h2>
+    <h2 class="mt-5 text-xl font-bold text-gray-900">No orders found</h2>
 
-    <p class="mt-2 text-sm text-gray-500">You have not placed any orders yet.</p>
+    <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-gray-500">
+      You haven't placed any orders yet. Browse our catalog to find products and your purchases will
+      appear here.
+    </p>
 
     <a
       routerLink="/customer/catalog"
-      class="mt-5 inline-flex rounded-lg bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-indigo-700"
+      class="mt-6 inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700"
     >
       Browse Products
     </a>
   </div>
 
   <!-- Orders List -->
-  <div
-    *ngFor="let order of orders"
-    class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
-  >
-    <!-- Order Header -->
-    <div
-      class="flex flex-col gap-4 border-b border-gray-200 bg-gray-50 p-5 sm:flex-row sm:items-center sm:justify-between"
+  <div *ngIf="!loading && orders.length > 0" class="space-y-5">
+    <article
+      *ngFor="let order of orders"
+      class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md"
     >
-      <div class="min-w-0">
-        <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Order Number</p>
+      <!-- Order Header -->
+      <div class="border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white p-4 sm:p-6">
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+          <!-- Order Information -->
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Order Number</p>
 
-        <h2 class="mt-1 break-all text-lg font-bold text-gray-900">
-          {{ order.orderNumber }}
-        </h2>
+            <h2 class="mt-1 break-all text-lg font-bold text-gray-900 sm:text-xl">
+              {{ order.orderNumber }}
+            </h2>
 
-        <p class="mt-2 text-sm text-gray-600">Customer: {{ order.customerName }}</p>
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <p class="text-xs text-gray-500">Customer</p>
+                <p class="mt-1 break-words text-sm font-medium text-gray-800">
+                  {{ order.customerName || 'Customer' }}
+                </p>
+              </div>
 
-        <p class="text-sm text-gray-500">
-          {{ order.customerEmail }}
-        </p>
+              <div>
+                <p class="text-xs text-gray-500">Email</p>
+                <p class="mt-1 break-words text-sm text-gray-700">
+                  {{ order.customerEmail || 'Not available' }}
+                </p>
+              </div>
 
-        <p class="mt-1 text-sm text-gray-500">Ordered on: {{ order.orderDate | date: 'medium' }}</p>
-      </div>
+              <div class="sm:col-span-2">
+                <p class="text-xs text-gray-500">Order Date</p>
+                <p class="mt-1 text-sm font-medium text-gray-800">
+                  {{ order.orderDate ? (order.orderDate | date: 'medium') : 'Not available' }}
+                </p>
+              </div>
+            </div>
+          </div>
 
-      <!-- Order Status -->
-      <div class="shrink-0">
-        <span
-          class="inline-flex rounded-full px-3 py-1.5 text-sm font-semibold"
-          [ngClass]="{
-            'bg-yellow-100 text-yellow-800': (order.status || '').toLowerCase() === 'pending',
+          <!-- Order Status -->
+          <div class="flex shrink-0 flex-col items-start gap-2 xl:items-end">
+            <p class="text-xs font-medium uppercase tracking-wider text-gray-500">Order Status</p>
 
-            'bg-green-100 text-green-800':
-              (order.status || '').toLowerCase() === 'completed' ||
-              (order.status || '').toLowerCase() === 'delivered',
+            <span
+              class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold"
+              [ngClass]="{
+                'bg-yellow-100 text-yellow-800': (order.status || '').toLowerCase() === 'pending',
 
-            'bg-blue-100 text-blue-800':
-              (order.status || '').toLowerCase() === 'processing' ||
-              (order.status || '').toLowerCase() === 'shipped',
+                'bg-green-100 text-green-800': ['completed', 'delivered'].includes(
+                  (order.status || '').toLowerCase()
+                ),
 
-            'bg-red-100 text-red-800': (order.status || '').toLowerCase() === 'cancelled',
+                'bg-blue-100 text-blue-800': ['processing', 'shipped'].includes(
+                  (order.status || '').toLowerCase()
+                ),
 
-            'bg-gray-100 text-gray-700': ![
-              'pending',
-              'completed',
-              'delivered',
-              'processing',
-              'shipped',
-              'cancelled',
-            ].includes((order.status || '').toLowerCase()),
-          }"
-        >
-          {{ order.status || 'Unknown' }}
-        </span>
-      </div>
-    </div>
+                'bg-red-100 text-red-800': ['cancelled', 'rejected', 'failed'].includes(
+                  (order.status || '').toLowerCase()
+                ),
 
-    <!-- Order Items -->
-    <div class="p-5">
-      <h3 class="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-500">
-        Order Items ({{ order.items.length || 0 }})
-      </h3>
-
-      <!-- Products -->
-      <div
-        *ngFor="let item of order.items"
-        class="flex flex-col gap-3 border-b border-gray-100 py-4 first:pt-0 last:border-b-0 sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div class="flex min-w-0 items-start gap-3">
-          <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-6 w-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="1.7"
+                'bg-gray-100 text-gray-700': ![
+                  'pending',
+                  'completed',
+                  'delivered',
+                  'processing',
+                  'shipped',
+                  'cancelled',
+                  'rejected',
+                  'failed',
+                ].includes((order.status || '').toLowerCase()),
+              }"
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M4 7l8-4 8 4-8 4-8-4zm0 0v10l8 4 8-4V7M12 11v10"
+              <span class="h-2 w-2 rounded-full bg-current"></span>
+              {{ order.status || 'Unknown' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Items -->
+      <div class="p-4 sm:p-6">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-gray-700">Order Items</h3>
+
+          <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
+            {{ order.items.length || 0 }}
+            {{ order.items.length === 1 ? 'item' : 'items' }}
+          </span>
+        </div>
+
+        <!-- Product List -->
+        <div
+          *ngFor="let item of order.items"
+          class="flex flex-col gap-4 border-b border-gray-100 py-4 first:pt-2 last:border-b-0 sm:flex-row sm:items-center"
+        >
+          <!-- Product Image -->
+          <div
+            class="flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-50 sm:h-20 sm:w-20"
+          >
+            <ng-container
+              *ngIf="item.productImage && item.productImageContentType; else noOrderImage"
+            >
+              <img
+                [src]="'data:' + item.productImageContentType + ';base64,' + item.productImage"
+                [alt]="item.productName"
+                class="h-full w-full object-contain p-2"
+                loading="lazy"
               />
-            </svg>
+            </ng-container>
+
+            <ng-template #noOrderImage>
+              <div class="flex flex-col items-center justify-center">
+                <span class="text-3xl text-gray-300" aria-hidden="true">▧</span>
+                <span class="mt-1 text-xs text-gray-400">No image</span>
+              </div>
+            </ng-template>
           </div>
 
-          <div class="min-w-0">
-            <p class="break-words font-semibold text-gray-900">
+          <!-- Product Details -->
+          <div class="min-w-0 flex-1">
+            <h4 class="break-words font-semibold text-gray-900">
               {{ item.productName }}
-            </p>
+            </h4>
 
-            <p class="mt-1 text-xs text-gray-500">SKU: {{ item.sku }}</p>
+            <p class="mt-1 text-xs text-gray-500">SKU: {{ item.sku || 'Not available' }}</p>
 
-            <p class="mt-1 text-sm text-gray-600">Quantity: {{ item.quantity }}</p>
+            <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+              <span>Quantity: {{ item.quantity }}</span>
 
-            <p class="text-sm text-gray-500">
-              Unit Price:
-              {{ item.unitPrice | currency: 'PKR ' : 'symbol' : '1.2-2' }}
+              <span>
+                Unit Price:
+                {{ item.unitPrice | currency: 'PKR' : 'symbol' : '1.2-2' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Line Total -->
+          <div
+            class="flex items-center justify-between gap-3 border-t border-gray-100 pt-3 sm:min-w-32 sm:flex-col sm:items-end sm:justify-center sm:border-t-0 sm:pt-0"
+          >
+            <p class="text-xs text-gray-500">Item Total</p>
+
+            <p class="text-lg font-bold text-gray-900">
+              {{ item.lineTotal | currency: 'PKR' : 'symbol' : '1.2-2' }}
             </p>
           </div>
         </div>
 
-        <!-- Item Total -->
-        <div class="shrink-0 sm:text-right">
-          <p class="text-xs text-gray-500">Item Total</p>
-
-          <p class="mt-1 font-semibold text-gray-900">
-            {{ item.lineTotal | currency: 'PKR ' : 'symbol' : '1.2-2' }}
-          </p>
+        <!-- No Items -->
+        <div
+          *ngIf="!order.items || order.items.length === 0"
+          class="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-5 text-center"
+        >
+          <p class="text-sm text-gray-500">No product details are available for this order.</p>
         </div>
-      </div>
 
-      <!-- No Items Fallback -->
-      <div
-        *ngIf="!order.items || order.items.length === 0"
-        class="rounded-lg bg-gray-50 p-4 text-sm text-gray-500"
-      >
-        No product details are available for this order.
-      </div>
+        <!-- Order Total -->
+        <div class="mt-5 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 sm:p-5">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p class="text-base font-bold text-gray-900">Order Total</p>
 
-      <!-- Order Summary -->
-      <div class="mt-4 rounded-lg bg-gray-50 p-4">
-        <div class="flex items-center justify-between gap-4">
-          <div>
-            <p class="font-semibold text-gray-900">Order Total</p>
+              <p class="mt-1 text-xs text-gray-500">
+                {{ order.items.length || 0 }}
+                {{ order.items.length === 1 ? 'product' : 'products' }} in this order
+              </p>
+            </div>
 
-            <p class="mt-1 text-xs text-gray-500">{{ order.items.length || 0 }} item(s)</p>
+            <p class="text-2xl font-bold text-indigo-700">
+              {{ order.totalAmount | currency: 'PKR' : 'symbol' : '1.2-2' }}
+            </p>
           </div>
-
-          <p class="text-xl font-bold text-indigo-700">
-            {{ order.totalAmount | currency: 'PKR ' : 'symbol' : '1.2-2' }}
-          </p>
         </div>
       </div>
-    </div>
+    </article>
   </div>
 </div>

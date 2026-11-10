@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ApiService } from '../../../core/guards/interceptors/services/api.service';
 
 type InvoiceStatus = 'Issued' | 'Partially Paid' | 'Paid' | 'Overdue';
 
@@ -24,6 +25,26 @@ interface Invoice {
   status: InvoiceStatus;
 }
 
+interface InvoiceApiItem {
+  productId: number | null;
+  productName: string;
+  sku: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+interface InvoiceApiResponse {
+  id: number;
+  invoiceNumber: string;
+  orderId: number;
+  customerId: number;
+  issueDate: string;
+  totalAmount: number;
+  paymentStatus: string;
+  items: InvoiceApiItem[];
+}
+
 @Component({
   selector: 'app-invoices',
   standalone: true,
@@ -31,64 +52,81 @@ interface Invoice {
   templateUrl: './invoices.html',
   styleUrl: './invoices.css',
 })
-export class Invoices {
+export class Invoices implements OnInit {
+  private apiService = inject(ApiService);
+  private cdr = inject(ChangeDetectorRef);
+
   searchTerm = '';
   statusFilter = 'All';
   selectedInvoice: Invoice | null = null;
 
-  invoices: Invoice[] = [
-    {
-      id: 1,
-      invoiceNumber: 'INV-1001',
-      orderNumber: 'ORD-1001',
-      customerName: 'Ali Ahmed',
-      customerEmail: 'ali@example.com',
-      invoiceDate: '2026-10-08',
-      dueDate: '2026-10-18',
+  invoices: Invoice[] = [];
+  loading = false;
+  errorMessage = '';
+
+  ngOnInit(): void {
+    this.loadInvoices();
+  }
+
+  loadInvoices(): void {
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.apiService.getAllInvoices().subscribe({
+      next: (response: InvoiceApiResponse[]) => {
+        this.invoices = (response ?? []).map((apiInvoice) => this.mapInvoice(apiInvoice));
+        console.log('all invoices loaded ', this.invoices);
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Failed to load invoices:', error);
+
+        this.invoices = [];
+        this.loading = false;
+        this.errorMessage = error?.error?.message || 'Unable to load invoices. Please try again.';
+
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private mapInvoice(apiInvoice: InvoiceApiResponse): Invoice {
+    return {
+      id: apiInvoice.id,
+      invoiceNumber: apiInvoice.invoiceNumber,
+      orderNumber: `ORD-${apiInvoice.orderId}`,
+      customerName: `Customer #${apiInvoice.customerId}`,
+      customerEmail: '',
+      invoiceDate: apiInvoice.issueDate,
+      dueDate: '',
       amountPaid: 0,
-      status: 'Issued',
-      items: [
-        { productName: 'Wireless Mouse', sku: 'ELE-001', quantity: 2, unitPrice: 1500 },
-        { productName: 'USB Keyboard', sku: 'ELE-002', quantity: 1, unitPrice: 2500 },
-      ],
-    },
-    {
-      id: 2,
-      invoiceNumber: 'INV-1002',
-      orderNumber: 'ORD-1002',
-      customerName: 'Sara Khan',
-      customerEmail: 'sara@example.com',
-      invoiceDate: '2026-10-07',
-      dueDate: '2026-10-20',
-      amountPaid: 1500,
-      status: 'Partially Paid',
-      items: [{ productName: 'Office Notebook', sku: 'OFF-001', quantity: 10, unitPrice: 350 }],
-    },
-    {
-      id: 3,
-      invoiceNumber: 'INV-1003',
-      orderNumber: 'ORD-1003',
-      customerName: 'Usman Malik',
-      customerEmail: 'usman@example.com',
-      invoiceDate: '2026-10-01',
-      dueDate: '2026-10-05',
-      amountPaid: 3600,
-      status: 'Paid',
-      items: [{ productName: 'Cotton T-Shirt', sku: 'CLO-001', quantity: 3, unitPrice: 1200 }],
-    },
-    {
-      id: 4,
-      invoiceNumber: 'INV-1004',
-      orderNumber: 'ORD-1004',
-      customerName: 'Ayesha Noor',
-      customerEmail: 'ayesha@example.com',
-      invoiceDate: '2026-09-20',
-      dueDate: '2026-09-30',
-      amountPaid: 0,
-      status: 'Overdue',
-      items: [{ productName: 'Wireless Mouse', sku: 'ELE-001', quantity: 4, unitPrice: 1500 }],
-    },
-  ];
+      status: this.mapStatus(apiInvoice.paymentStatus),
+      items: (apiInvoice.items ?? []).map((item) => ({
+        productName: item.productName,
+        sku: item.sku,
+        quantity: item.quantity,
+        unitPrice: Number(item.unitPrice),
+      })),
+    };
+  }
+
+  private mapStatus(status: string): InvoiceStatus {
+    switch ((status ?? '').toUpperCase()) {
+      case 'PAID':
+        return 'Paid';
+
+      case 'PARTIALLY_PAID':
+        return 'Partially Paid';
+
+      case 'OVERDUE':
+        return 'Overdue';
+
+      case 'UNPAID':
+      default:
+        return 'Issued';
+    }
+  }
 
   get filteredInvoices(): Invoice[] {
     const term = this.searchTerm.trim().toLowerCase();
@@ -153,5 +191,30 @@ export class Invoices {
       case 'Overdue':
         return 'bg-red-100 text-red-700';
     }
+  }
+
+  // email sending method
+  sendingInvoiceId: number | null = null;
+
+  sendInvoiceEmail(invoiceId: number): void {
+    if (this.sendingInvoiceId !== null) {
+      return;
+    }
+
+    this.sendingInvoiceId = invoiceId;
+
+    this.apiService.sendInvoiceEmail(invoiceId).subscribe({
+      next: (response) => {
+        this.sendingInvoiceId = null;
+
+        alert(response.message || 'Invoice emailed to the customer successfully.');
+      },
+
+      error: (error) => {
+        this.sendingInvoiceId = null;
+
+        alert(error?.error?.message || 'Unable to send the invoice email. Please try again.');
+      },
+    });
   }
 }

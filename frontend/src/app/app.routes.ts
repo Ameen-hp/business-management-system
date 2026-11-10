@@ -67,6 +67,13 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/admin/shipment/shipment').then((m) => m.ShipmentsComponent),
           },
+          {
+            path: 'products/legal-id/:legalId',
+            loadComponent: () =>
+              import('./features/admin/product-legal-details-component/product-legal-details-component').then(
+                (m) => m.ProductLegalDetailsComponent,
+              ),
+          },
         ],
       },
 

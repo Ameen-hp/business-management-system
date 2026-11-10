@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 interface SidebarItem {
@@ -17,7 +18,7 @@ type UserRole = 'ADMIN' | 'CUSTOMER';
 @Component({
   selector: 'app-admin-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterLink, RouterLinkActive],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
 })
@@ -29,13 +30,28 @@ export class AdminSidebar implements OnInit {
 
   sidebarSections: SidebarSection[] = [];
 
-  constructor(private router: Router) {}
+  private isBrowser: boolean;
+
+  constructor(
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+    @Inject(PLATFORM_ID) platformId: object,
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
   ngOnInit(): void {
-    this.loadSidebar();
+    // sessionStorage is available only in the browser.
+    if (this.isBrowser) {
+      this.loadSidebar();
+    }
   }
 
   private loadSidebar(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+
     const role = sessionStorage.getItem('role')?.toUpperCase();
 
     if (role === 'CUSTOMER') {
@@ -46,8 +62,15 @@ export class AdminSidebar implements OnInit {
       sessionStorage.clear();
       this.router.navigate(['/login']);
     }
+
+    this.cdr.detectChanges();
   }
+
   private getUserRole(): UserRole {
+    if (!this.isBrowser) {
+      return 'ADMIN';
+    }
+
     const role = sessionStorage.getItem('role')?.toUpperCase();
 
     return role === 'CUSTOMER' ? 'CUSTOMER' : 'ADMIN';
@@ -169,6 +192,10 @@ export class AdminSidebar implements OnInit {
   }
 
   logout(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+
     sessionStorage.clear();
     this.router.navigate(['/login']);
   }

@@ -7,6 +7,8 @@ export interface CartItem {
   price: number;
   quantity: number;
   availableStock: number;
+  productImage?: string | null;
+  productImageContentType?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

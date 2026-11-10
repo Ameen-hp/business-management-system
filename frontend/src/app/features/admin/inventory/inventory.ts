@@ -104,22 +104,32 @@ export class InventoryComponent implements OnInit {
       next: (response) => {
         this.products = Array.isArray(response) ? response : [];
         this.loadingProducts = false;
+        this.cdr.markForCheck();
+
+        console.log('Products loaded:', this.products.length);
+        console.log('Products available for opening stock:', this.productsWithoutInventory.length);
       },
       error: (error) => {
         console.error('Failed to load products:', error);
-        this.productErrorMessage = 'Unable to load products for opening stock.';
+
+        this.productErrorMessage = 'Unable to load products for opening stock. Please try again.';
+
         this.loadingProducts = false;
+        this.cdr.markForCheck();
       },
     });
   }
 
   // Products without inventory records
   get productsWithoutInventory(): ProductResponse[] {
-    const inventoryProductIds = new Set(this.inventory.map((item) => item.productId));
+    const inventoryProductIds = new Set(this.inventory.map((item) => Number(item.productId)));
 
-    return this.products.filter(
-      (product) => !inventoryProductIds.has(product.id) && product.status === 'Active',
-    );
+    return this.products.filter((product) => {
+      const isActive = product.status?.trim().toLowerCase() === 'active';
+      const hasNoInventory = !inventoryProductIds.has(Number(product.id));
+
+      return isActive && hasNoInventory;
+    });
   }
 
   // 2. Get a specific product's inventory from the backend
@@ -215,14 +225,24 @@ export class InventoryComponent implements OnInit {
 
   // 3. Opening stock
   openOpeningStockForm(): void {
+    if (this.loading || this.loadingProducts) {
+      return;
+    }
+
+    if (this.productsWithoutInventory.length === 0) {
+      console.warn('No active products available for opening stock.');
+      return;
+    }
+
     this.openingProductId = null;
     this.openingQuantity = 1;
     this.openingUnitCost = null;
     this.openingReorderLevel = 0;
     this.openingReason = '';
-    this.showOpeningStockForm = true;
-  }
 
+    this.showOpeningStockForm = true;
+    this.cdr.markForCheck();
+  }
   createOpeningStock(): void {
     const productId = Number(this.openingProductId);
     const quantity = Number(this.openingQuantity);

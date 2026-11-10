@@ -28,4 +28,8 @@ export class CartComponent {
   removeItem(productId: number): void {
     this.cart.removeItem(productId);
   }
+
+  getTotalQuantity(): number {
+    return this.items.reduce((sum, item) => sum + item.quantity, 0);
+  }
 }

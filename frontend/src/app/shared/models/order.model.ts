@@ -19,6 +19,8 @@ export interface OrderItemResponse {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  productImage?: string | null;
+  productImageContentType?: string | null;
 }
 
 export interface OrderResponse {
@@ -31,6 +33,8 @@ export interface OrderResponse {
   items: OrderItemResponse[];
   status: OrderStatus;
   totalAmount: number;
+  productImage?: string | null;
+  productImageContentType?: string | null;
 }
 
 export interface UpdateOrderStatusRequest {

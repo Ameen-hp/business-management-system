@@ -4,6 +4,7 @@ export interface ProductRequest {
   category: string;
   price: number;
   description: string;
+  legalId?: string;
   status?: 'Active' | 'Inactive';
 }
 
@@ -14,6 +15,9 @@ export interface ProductResponse {
   category: string;
   price: number;
   description: string;
+  legalId?: string;
+  productImage?: string; // Base64 image data from backend
+  productImageContentType?: string; // e.g. image/png
   status: 'Active' | 'Inactive';
   createdOn?: string;
   updatedOn?: string;

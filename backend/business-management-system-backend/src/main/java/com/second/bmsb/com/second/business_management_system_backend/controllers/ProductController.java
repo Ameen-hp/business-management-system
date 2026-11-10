@@ -7,8 +7,10 @@ import com.second.bmsb.com.second.business_management_system_backend.services.Pr
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
@@ -26,17 +28,16 @@ public class ProductController {
         this.productService = productService;
     }
 
-    // Create product
-    @PostMapping
+    // Create product with optional image
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductResponseDto> createProduct(
-            @RequestBody ProductRequestDto request) {
+            @RequestPart("product") ProductRequestDto request,
+            @RequestPart(value = "image", required = false) MultipartFile image) {
 
         log.info("Request received to create product");
 
-        ProductResponseDto response =
-                productService.createProduct(request);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(productService.createProduct(request, image));
     }
 
     // Get all products
@@ -58,16 +59,21 @@ public class ProductController {
         return ResponseEntity.ok(productService.getProductById(id));
     }
 
-    // Update product details
-    @PutMapping("/{id}")
+    // Update product details and optionally replace its image
+    @PutMapping(
+            value = "/{id}",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
     public ResponseEntity<ProductResponseDto> updateProduct(
             @PathVariable Long id,
-            @RequestBody ProductRequestDto request) {
+            @RequestPart("product") ProductRequestDto request,
+            @RequestPart(value = "image", required = false) MultipartFile image) {
 
         log.info("Request received to update product ID: {}", id);
 
         return ResponseEntity.ok(
-                productService.updateProduct(id, request));
+                productService.updateProduct(id, request, image)
+        );
     }
 
     // Change Active / Inactive status
@@ -79,13 +85,13 @@ public class ProductController {
         log.info("Request received to change status for product ID: {}", id);
 
         return ResponseEntity.ok(
-                productService.updateProductStatus(id, status));
+                productService.updateProductStatus(id, status)
+        );
     }
 
     // Delete product
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(
-            @PathVariable Long id) {
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
 
         log.info("Request received to delete product ID: {}", id);
 
@@ -93,24 +99,31 @@ public class ProductController {
 
         return ResponseEntity.noContent().build();
     }
+
+    // Delete all products in a category
+    @DeleteMapping("/category/{categoryName}")
+    public ResponseEntity<Map<String, Long>> deleteProductsByCategory(
+            @PathVariable String categoryName) {
+
+        log.info(
+                "Request received to delete products in category '{}'",
+                categoryName
+        );
+
+        long deletedCount =
+                productService.deleteProductsByCategory(categoryName);
+
+        return ResponseEntity.ok(Map.of("deletedCount", deletedCount));
+    }
     
     
-//    delete all the products 
+    @GetMapping("/legal-id/{legalId}")
+    public ResponseEntity<ProductResponseDto> getProductByLegalId(
+            @PathVariable String legalId) {
 
-@DeleteMapping("/category/{categoryName}")
-public ResponseEntity<Map<String, Long>> deleteProductsByCategory(
-        @PathVariable String categoryName) {
+        ProductResponseDto product =
+                productService.getProductByLegalId(legalId);
 
-    log.info(
-            "Request received to delete products in category '{}'",
-            categoryName
-    );
-
-    long deletedCount =
-            productService.deleteProductsByCategory(categoryName);
-
-    return ResponseEntity.ok(
-            Map.of("deletedCount", deletedCount)
-    );
-}
+        return ResponseEntity.ok(product);
+    }
 }

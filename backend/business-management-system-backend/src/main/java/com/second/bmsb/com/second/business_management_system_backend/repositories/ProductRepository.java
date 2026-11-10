@@ -3,6 +3,7 @@ package com.second.bmsb.com.second.business_management_system_backend.repositori
 import com.second.bmsb.com.second.business_management_system_backend.entities.ProductEntity;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -16,4 +17,6 @@ public interface ProductRepository
     List<ProductEntity> findByCategoryIgnoreCase(String category);
 
     long countByCategoryIgnoreCase(String category);
+    
+    Optional<ProductEntity> findByLegalId(String legalId);
 }	

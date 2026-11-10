@@ -8,45 +8,56 @@
       </p>
     </div>
 
-    <button type="button" class="btn-primary" (click)="openCreateForm()">+ Create Shipment</button>
+    <button type="button" class="btn-primary" (click)="openCreateForm()" [disabled]="loading">
+      + Create Shipment
+    </button>
   </div>
+
+  <!-- Success message -->
+  @if (successMessage) {
+    <div
+      class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800"
+      role="status"
+    >
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- Error message -->
+  @if (errorMessage) {
+    <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
 
   <!-- Summary cards -->
   <div class="stats-grid">
     <div class="app-card">
       <p class="text-sm text-slate-500">Total Shipments</p>
-      <h2 class="mt-2 text-2xl font-bold text-slate-900">
-        {{ totalShipments }}
-      </h2>
+      <h2 class="mt-2 text-2xl font-bold text-slate-900">{{ totalShipments }}</h2>
       <p class="mt-1 text-xs text-slate-500">All recorded shipments</p>
     </div>
 
     <div class="app-card">
       <p class="text-sm text-slate-500">Preparing</p>
-      <h2 class="mt-2 text-2xl font-bold text-amber-600">
-        {{ preparingCount }}
-      </h2>
-      <p class="mt-1 text-xs text-slate-500">Awaiting dispatch</p>
+      <h2 class="mt-2 text-2xl font-bold text-amber-600">{{ pendingShipments }}</h2>
+      <p class="mt-1 text-xs text-slate-500">Preparing or ready to dispatch</p>
     </div>
 
     <div class="app-card">
       <p class="text-sm text-slate-500">In Delivery</p>
-      <h2 class="mt-2 text-2xl font-bold text-blue-600">
-        {{ inTransitCount }}
-      </h2>
-      <p class="mt-1 text-xs text-slate-500">Moving toward customers</p>
+      <h2 class="mt-2 text-2xl font-bold text-blue-600">{{ inTransitShipments }}</h2>
+      <p class="mt-1 text-xs text-slate-500">Dispatched or moving toward customers</p>
     </div>
 
     <div class="app-card">
       <p class="text-sm text-slate-500">Delivered</p>
-      <h2 class="mt-2 text-2xl font-bold text-emerald-600">
-        {{ deliveredCount }}
-      </h2>
+      <h2 class="mt-2 text-2xl font-bold text-emerald-600">{{ deliveredShipments }}</h2>
       <p class="mt-1 text-xs text-slate-500">Successfully delivered</p>
     </div>
   </div>
 
-  <!-- Shipment list -->
+  <!-- Shipment records -->
   <section class="app-card space-y-4">
     <div>
       <h2 class="text-lg font-semibold text-slate-900">Shipment Records</h2>
@@ -55,6 +66,7 @@
       </p>
     </div>
 
+    <!-- Search and filter -->
     <div class="flex flex-col gap-3 md:flex-row">
       <div class="flex-1">
         <label for="shipment-search" class="form-label">Search shipments</label>
@@ -62,14 +74,14 @@
           id="shipment-search"
           type="text"
           class="form-input"
-          placeholder="Shipment ID, order ID, customer or tracking number"
+          placeholder="Shipment number, order, courier or tracking number"
           [(ngModel)]="searchTerm"
         />
       </div>
 
       <div class="w-full md:w-64">
         <label for="shipment-status" class="form-label">Shipment status</label>
-        <select id="shipment-status" class="form-input" [(ngModel)]="statusFilter">
+        <select id="shipment-status" class="form-input" [(ngModel)]="selectedStatus">
           <option value="All">All statuses</option>
           @for (status of shipmentStatuses; track status) {
             <option [value]="status">{{ status }}</option>
@@ -78,285 +90,530 @@
       </div>
     </div>
 
-    <div class="table-container">
-      <table class="app-table min-w-[1050px]">
-        <thead>
-          <tr>
-            <th>Shipment</th>
-            <th>Customer / Order</th>
-            <th>Courier & Tracking</th>
-            <th>Expected Delivery</th>
-            <th>Status</th>
-            <th>Update Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          @for (shipment of filteredShipments; track shipment.id) {
+    <!-- Loading state -->
+    @if (loading) {
+      <div class="py-10 text-center text-slate-500">
+        <p class="font-medium">Loading shipments...</p>
+        <p class="mt-1 text-sm">Fetching records from the backend.</p>
+      </div>
+    } @else {
+      <div class="table-container">
+        <table class="app-table min-w-[1050px]">
+          <thead>
             <tr>
-              <td>
-                <div class="font-semibold text-slate-900">
-                  {{ shipment.shipmentNumber }}
-                </div>
-                <div class="mt-1 text-xs text-slate-500">
-                  Shipped: {{ shipment.shipmentDate | date: 'dd MMM yyyy' }}
-                </div>
-              </td>
+              <th>Shipment</th>
+              <th>Order / Customer</th>
+              <th>Courier &amp; Tracking</th>
+              <th>Expected Delivery</th>
+              <th>Status</th>
+              <th>Update Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
 
-              <td>
-                <div class="font-medium text-slate-800">
-                  {{ shipment.customerName }}
-                </div>
-                <div class="mt-1 text-xs text-slate-500">
-                  {{ shipment.orderNumber }}
-                </div>
-              </td>
+          <tbody>
+            @for (shipment of filteredShipments; track shipment.id) {
+              <tr>
+                <td>
+                  <div class="font-semibold text-slate-900">
+                    {{ shipment.shipmentNumber }}
+                  </div>
+                  <div class="mt-1 text-xs text-slate-500">
+                    Shipped: {{ shipment.shipmentDate | date: 'dd MMM yyyy' }}
+                  </div>
+                </td>
 
-              <td>
-                <div class="font-medium text-slate-800">
-                  {{ shipment.courier }}
-                </div>
-                <div class="mt-1 text-xs text-slate-500">
-                  {{ shipment.trackingNumber || 'Not assigned' }}
-                </div>
-              </td>
+                <td>
+                  <div class="font-medium text-slate-800">{{ shipment.orderNumber }}</div>
+                  <div class="mt-1 text-xs text-slate-500">
+                    Customer ID: {{ shipment.customerId ?? 'Not available' }}
+                  </div>
+                </td>
 
-              <td>
-                {{ shipment.expectedDelivery | date: 'dd MMM yyyy' }}
-              </td>
+                <td>
+                  <div class="font-medium text-slate-800">{{ shipment.courier }}</div>
+                  <div class="mt-1 text-xs text-slate-500">
+                    {{ shipment.trackingNumber || 'Not assigned' }}
+                  </div>
+                </td>
 
-              <td>
-                <span
-                  class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
-                  [ngClass]="statusClass(shipment.status)"
-                >
-                  {{ shipment.status }}
-                </span>
-              </td>
+                <td>{{ shipment.expectedDelivery | date: 'dd MMM yyyy' }}</td>
 
-              <td>
-                <select
-                  class="form-input min-w-40"
-                  [ngModel]="shipment.status"
-                  (ngModelChange)="updateStatus(shipment, $event)"
-                  [attr.aria-label]="'Update status for ' + shipment.shipmentNumber"
-                >
-                  @for (status of shipmentStatuses; track status) {
-                    <option [value]="status">{{ status }}</option>
+                <td>
+                  <span
+                    class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+                    [ngClass]="getStatusClass(shipment.status)"
+                  >
+                    {{ shipment.status }}
+                  </span>
+                </td>
+
+                <td>
+                  <select
+                    class="form-input min-w-40"
+                    [ngModel]="shipment.status"
+                    (ngModelChange)="updateStatus(shipment, $event)"
+                    [disabled]="saving"
+                    [attr.aria-label]="'Update status for ' + shipment.shipmentNumber"
+                  >
+                    @for (status of shipmentStatuses; track status) {
+                      <option [value]="status">{{ status }}</option>
+                    }
+                  </select>
+                </td>
+
+                <td>
+                  <button
+                    type="button"
+                    class="text-sm font-semibold text-blue-700 hover:text-blue-900"
+                    (click)="viewDetails(shipment)"
+                  >
+                    View Details
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="py-10 text-center text-slate-500">
+                  @if (searchTerm || selectedStatus !== 'All') {
+                    No shipments match your search or selected status.
+                  } @else {
+                    No shipments found in the database. Create a shipment to get started.
                   }
-                </select>
-              </td>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
 
-              <td>
-                <button
-                  type="button"
-                  class="text-sm font-semibold text-blue-700 hover:text-blue-900"
-                  (click)="viewShipment(shipment)"
-                >
-                  View Details
-                </button>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="7" class="py-10 text-center text-slate-500">
-                No shipments found. Try changing your search or filter.
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-
-    <p class="text-sm text-slate-500">
-      Showing {{ filteredShipments.length }} of {{ totalShipments }} shipments
-    </p>
+      <p class="text-sm text-slate-500">
+        Showing {{ filteredShipments.length }} of {{ totalShipments }} shipments
+      </p>
+    }
   </section>
 </div>
 
-<!-- Create shipment modal -->
-@if (showForm) {
+<!-- Create Shipment Modal -->
+@if (showCreateForm) {
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4"
-    (click)="showForm = false"
+    class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 sm:p-5"
+    (click)="closeCreateForm()"
   >
     <section
-      class="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+      class="my-auto max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-shipment-title"
       (click)="$event.stopPropagation()"
     >
-      <div class="mb-6 flex items-start justify-between gap-4">
+      <!-- Modal header -->
+      <div
+        class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4 sm:px-7"
+      >
         <div>
           <h2 id="create-shipment-title" class="text-xl font-bold text-slate-900">
             Create Shipment
           </h2>
-          <p class="mt-1 text-sm text-slate-500">Select an order and enter its delivery details.</p>
+          <p class="mt-1 text-sm text-slate-500">
+            Review the order and products before creating the shipment.
+          </p>
         </div>
 
         <button
           type="button"
-          class="text-2xl text-slate-400 hover:text-slate-700"
+          class="rounded-lg px-3 py-1 text-2xl text-slate-400 hover:bg-slate-100 hover:text-slate-700"
           aria-label="Close form"
-          (click)="showForm = false"
+          (click)="closeCreateForm()"
         >
           &times;
         </button>
       </div>
 
-      @if (remainingOrders.length === 0) {
-        <div class="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
-          There are no unused demo orders available for shipment creation.
-        </div>
-      } @else {
-        <form #shipmentForm="ngForm" (ngSubmit)="createShipment()" class="space-y-4">
-          <div>
-            <label for="orderNumber" class="form-label">Order *</label>
-            <select
-              id="orderNumber"
-              name="orderNumber"
-              class="form-input"
-              required
-              [(ngModel)]="form.orderNumber"
-              (ngModelChange)="onOrderSelected()"
-            >
-              <option value="" disabled>Select an order</option>
-              @for (order of remainingOrders; track order.orderNumber) {
-                <option [value]="order.orderNumber">
-                  {{ order.orderNumber }} — {{ order.customerName }}
-                </option>
-              }
-            </select>
+      <div class="space-y-6 p-5 sm:p-7">
+        @if (loadingOrders) {
+          <div class="rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm text-blue-800">
+            <p class="font-semibold">Loading eligible orders...</p>
+            <p class="mt-1">Retrieving order and product information from the database.</p>
           </div>
-
-          <div>
-            <label for="deliveryAddress" class="form-label">Delivery Address *</label>
-            <textarea
-              id="deliveryAddress"
-              name="deliveryAddress"
-              class="form-input"
-              rows="2"
-              required
-              [(ngModel)]="form.deliveryAddress"
-              placeholder="Enter complete delivery address"
-            ></textarea>
+        } @else if (availableOrders.length === 0) {
+          <div class="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
+            <p class="font-semibold">No eligible orders available</p>
+            <p class="mt-1">
+              There are currently no orders available for shipment creation. Check the order status
+              and shipment eligibility in your backend.
+            </p>
           </div>
+        } @else {
+          <form #shipmentForm="ngForm" (ngSubmit)="createShipment()" class="space-y-6">
+            <!-- Step 1: Select order -->
+            <section class="space-y-3">
+              <div>
+                <h3 class="font-semibold text-slate-900">1. Select Customer Order</h3>
+                <p class="mt-1 text-sm text-slate-500">
+                  Choose an eligible order to view its full details.
+                </p>
+              </div>
 
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label for="courier" class="form-label">Courier *</label>
-              <select
-                id="courier"
-                name="courier"
-                class="form-input"
-                required
-                [(ngModel)]="form.courier"
-              >
-                @for (courier of couriers; track courier) {
-                  <option [value]="courier">{{ courier }}</option>
+              <div>
+                <label for="orderId" class="form-label">Order *</label>
+                <select
+                  id="orderId"
+                  name="orderId"
+                  class="form-input"
+                  required
+                  [(ngModel)]="newShipment.orderId"
+                >
+                  <option [ngValue]="0" disabled>Select an order</option>
+                  @for (order of availableOrders; track order.id) {
+                    <option [ngValue]="order.id">
+                      {{ order.orderNumber }} —
+                      {{ order.customerName || 'Customer #' + (order.customerId ?? 'N/A') }} —
+                      {{
+                        order.totalAmount != null
+                          ? (order.totalAmount | currency: 'PKR ')
+                          : 'Total unavailable'
+                      }}
+                    </option>
+                  }
+                </select>
+              </div>
+            </section>
+
+            <!-- Step 2: Selected order summary -->
+            @if (selectedOrder; as order) {
+              <section class="overflow-hidden rounded-xl border border-slate-200">
+                <div
+                  class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 bg-slate-50 p-4 sm:p-5"
+                >
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      Order Summary
+                    </p>
+                    <h3 class="mt-1 text-xl font-bold text-slate-900">
+                      {{ order.orderNumber }}
+                    </h3>
+                    <p class="mt-1 text-sm text-slate-500">Order ID: {{ order.id }}</p>
+                  </div>
+
+                  <span
+                    class="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800"
+                  >
+                    {{ order.status || 'Status unavailable' }}
+                  </span>
+                </div>
+
+                <!-- Customer and order information -->
+                <div class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5">
+                  <div class="rounded-lg border border-slate-200 p-4">
+                    <div class="mb-3 flex items-center gap-2">
+                      <span
+                        class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700 text-xl font-semibold"
+                        aria-hidden="true"
+                        >&#128100;</span
+                      >
+                      <h4 class="font-semibold text-slate-900">Customer Information</h4>
+                    </div>
+
+                    <p class="text-xs text-slate-500">Customer Name</p>
+                    <p class="mt-1 font-medium text-slate-900">
+                      {{ order.customerName || 'Not available' }}
+                    </p>
+
+                    <p class="mt-3 text-xs text-slate-500">Customer ID</p>
+                    <p class="mt-1 font-medium text-slate-800">
+                      {{ order.customerId ?? 'Not available' }}
+                    </p>
+
+                    <p class="mt-3 text-xs text-slate-500">Email Address</p>
+                    <p class="mt-1 break-all text-sm text-slate-800">
+                      {{ order.customerEmail || 'Not available' }}
+                    </p>
+                  </div>
+
+                  <div class="rounded-lg border border-slate-200 p-4">
+                    <div class="mb-3 flex items-center gap-2">
+                      <span
+                        class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 text-xl font-semibold"
+                        aria-hidden="true"
+                        >&#128196;</span
+                      >
+                      <h4 class="font-semibold text-slate-900">Order Information</h4>
+                    </div>
+
+                    <p class="text-xs text-slate-500">Order Date</p>
+                    <p class="mt-1 font-medium text-slate-900">
+                      {{
+                        order.orderDate ? (order.orderDate | date: 'dd MMM yyyy') : 'Not available'
+                      }}
+                    </p>
+
+                    <p class="mt-3 text-xs text-slate-500">Product Lines</p>
+                    <p class="mt-1 font-medium text-slate-800">
+                      {{ order.items.length }} product line(s)
+                    </p>
+
+                    <p class="mt-3 text-xs text-slate-500">Total Units</p>
+                    <p class="mt-1 font-medium text-slate-800">
+                      {{ getTotalUnits(order) }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Products in the selected order -->
+                @if (order.items.length) {
+                  <div class="border-t border-slate-200 p-4 sm:p-5">
+                    <h4 class="mb-3 font-semibold text-slate-900">Products in this Order</h4>
+                    <div class="space-y-3">
+                      @for (item of order.items; track $index) {
+                        <div class="flex items-center gap-3 rounded-lg border border-slate-100 p-3">
+                          @if (item.productImage) {
+                            <img
+                              [src]="item.productImage"
+                              [alt]="item.productName || 'Product image'"
+                              class="h-14 w-14 rounded-lg border border-slate-200 object-cover"
+                            />
+                          } @else {
+                            <div
+                              class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-2xl"
+                              aria-hidden="true"
+                            >
+                              &#128230;
+                            </div>
+                          }
+
+                          <div class="min-w-0 flex-1">
+                            <p class="truncate font-medium text-slate-900">
+                              {{ item.productName || 'Product' }}
+                            </p>
+                            <p class="mt-1 text-sm text-slate-500">
+                              SKU: {{ item.sku || 'Not available' }}
+                            </p>
+                          </div>
+
+                          <div class="shrink-0 text-right">
+                            <p class="font-semibold text-slate-900">
+                              Qty: {{ item?.quantity ?? 0 }}
+                            </p>
+                            @if (item.unitPrice != null) {
+                              <p class="mt-1 text-sm text-slate-500">
+                                {{ item.unitPrice | currency: 'PKR ' }}
+                              </p>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  </div>
                 }
-              </select>
+
+                <!-- Total order amount -->
+                <div
+                  class="m-4 mt-0 flex flex-col gap-3 rounded-xl bg-slate-900 p-4 text-white sm:m-5 sm:mt-0 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div>
+                    <p class="font-semibold">Total Order Amount</p>
+                    <p class="mt-1 text-xs text-slate-300">Total value of the selected order</p>
+                  </div>
+                  <p class="text-xl font-bold sm:text-right">
+                    {{
+                      order.totalAmount != null
+                        ? (order.totalAmount | currency: 'PKR ')
+                        : 'Not available'
+                    }}
+                  </p>
+                </div>
+              </section>
+            } @else {
+              <div
+                class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center"
+              >
+                <span class="text-2xl" aria-hidden="true">&#128269;</span>
+                <p class="mt-2 font-medium text-slate-800">No order selected</p>
+                <p class="mt-1 text-sm text-slate-500">
+                  Select an order above to review its customer and product information.
+                </p>
+              </div>
+            }
+
+            <!-- Step 3: Delivery information -->
+            <section class="space-y-4">
+              <div>
+                <h3 class="font-semibold text-slate-900">2. Delivery Information</h3>
+                <p class="mt-1 text-sm text-slate-500">
+                  Enter the destination address and courier details.
+                </p>
+              </div>
+
+              <div>
+                <label for="deliveryAddress" class="form-label">Delivery Address *</label>
+                <textarea
+                  id="deliveryAddress"
+                  name="deliveryAddress"
+                  class="form-input"
+                  rows="3"
+                  required
+                  [(ngModel)]="newShipment.deliveryAddress"
+                  placeholder="House, street, area, city and postal code"
+                ></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="courier" class="form-label">Courier Service *</label>
+                  <input
+                    id="courier"
+                    name="courier"
+                    type="text"
+                    class="form-input"
+                    required
+                    [(ngModel)]="newShipment.courier"
+                    placeholder="e.g. TCS, Leopards Courier"
+                  />
+                </div>
+
+                <div>
+                  <label for="trackingNumber" class="form-label">Tracking Number</label>
+                  <input
+                    id="trackingNumber"
+                    name="trackingNumber"
+                    type="text"
+                    class="form-input"
+                    [(ngModel)]="newShipment.trackingNumber"
+                    placeholder="Enter courier tracking number"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <!-- Step 4: Shipment schedule -->
+            <section class="space-y-4">
+              <div>
+                <h3 class="font-semibold text-slate-900">3. Shipment Schedule</h3>
+                <p class="mt-1 text-sm text-slate-500">
+                  Specify the shipment and estimated delivery dates.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="shipmentDate" class="form-label">Shipment Date *</label>
+                  <input
+                    id="shipmentDate"
+                    name="shipmentDate"
+                    type="date"
+                    class="form-input"
+                    required
+                    [(ngModel)]="newShipment.shipmentDate"
+                  />
+                </div>
+
+                <div>
+                  <label for="expectedDelivery" class="form-label">Expected Delivery *</label>
+                  <input
+                    id="expectedDelivery"
+                    name="expectedDelivery"
+                    type="date"
+                    class="form-input"
+                    required
+                    [min]="newShipment.shipmentDate"
+                    [(ngModel)]="newShipment.expectedDelivery"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <!-- Step 5: Package information -->
+            <section class="space-y-4">
+              <div>
+                <h3 class="font-semibold text-slate-900">4. Package Information</h3>
+                <p class="mt-1 text-sm text-slate-500">
+                  Enter the physical shipment packaging details.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="packageCount" class="form-label">Number of Packages *</label>
+                  <input
+                    id="packageCount"
+                    name="packageCount"
+                    type="number"
+                    class="form-input"
+                    min="1"
+                    step="1"
+                    required
+                    [(ngModel)]="newShipment.packageCount"
+                  />
+                </div>
+
+                <div>
+                  <label for="weight" class="form-label">Total Weight (kg) *</label>
+                  <input
+                    id="weight"
+                    name="weight"
+                    type="number"
+                    class="form-input"
+                    min="0.01"
+                    step="0.01"
+                    required
+                    [(ngModel)]="newShipment.weight"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="notes" class="form-label">Delivery Notes</label>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  class="form-input"
+                  rows="3"
+                  [(ngModel)]="newShipment.notes"
+                  placeholder="Fragile items, preferred delivery time, or other instructions"
+                ></textarea>
+              </div>
+            </section>
+
+            <!-- Form actions -->
+            <div
+              class="sticky bottom-0 -mx-5 flex flex-col-reverse justify-end gap-3 border-t border-slate-200 bg-white px-5 py-4 sm:-mx-7 sm:flex-row sm:px-7"
+            >
+              <button
+                type="button"
+                class="btn-secondary"
+                (click)="closeCreateForm()"
+                [disabled]="saving"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                class="btn-primary"
+                [disabled]="
+                  shipmentForm.invalid ||
+                  saving ||
+                  loadingOrders ||
+                  !newShipment.orderId ||
+                  !selectedOrder
+                "
+              >
+                {{ saving ? 'Creating Shipment...' : 'Create Shipment' }}
+              </button>
             </div>
-
-            <div>
-              <label for="trackingNumber" class="form-label">Tracking Number</label>
-              <input
-                id="trackingNumber"
-                name="trackingNumber"
-                class="form-input"
-                [(ngModel)]="form.trackingNumber"
-                placeholder="Enter tracking number if available"
-              />
-            </div>
-
-            <div>
-              <label for="shipmentDate" class="form-label">Shipment Date *</label>
-              <input
-                id="shipmentDate"
-                name="shipmentDate"
-                type="date"
-                class="form-input"
-                required
-                [(ngModel)]="form.shipmentDate"
-              />
-            </div>
-
-            <div>
-              <label for="expectedDelivery" class="form-label">Expected Delivery *</label>
-              <input
-                id="expectedDelivery"
-                name="expectedDelivery"
-                type="date"
-                class="form-input"
-                required
-                [min]="form.shipmentDate"
-                [(ngModel)]="form.expectedDelivery"
-              />
-            </div>
-
-            <div>
-              <label for="packageCount" class="form-label">Number of Packages *</label>
-              <input
-                id="packageCount"
-                name="packageCount"
-                type="number"
-                class="form-input"
-                min="1"
-                step="1"
-                required
-                [(ngModel)]="form.packageCount"
-              />
-            </div>
-
-            <div>
-              <label for="weight" class="form-label">Total Weight (kg) *</label>
-              <input
-                id="weight"
-                name="weight"
-                type="number"
-                class="form-input"
-                min="0.01"
-                step="0.01"
-                required
-                [(ngModel)]="form.weight"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label for="notes" class="form-label">Notes</label>
-            <textarea
-              id="notes"
-              name="notes"
-              class="form-input"
-              rows="2"
-              [(ngModel)]="form.notes"
-              placeholder="Optional delivery instructions"
-            ></textarea>
-          </div>
-
-          <div
-            class="flex flex-col-reverse justify-end gap-3 border-t border-slate-200 pt-5 sm:flex-row"
-          >
-            <button type="button" class="btn-secondary" (click)="showForm = false">Cancel</button>
-
-            <button type="submit" class="btn-primary" [disabled]="shipmentForm.invalid">
-              Create Shipment
-            </button>
-          </div>
-        </form>
-      }
+          </form>
+        }
+      </div>
     </section>
   </div>
 }
 
-<!-- Shipment details modal -->
-@if (selectedShipment; as shipment) {
+<!-- Shipment Details Modal -->
+@if (showDetailsModal && selectedShipment; as shipment) {
   <div
     class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4"
-    (click)="closeDetails()"
+    (click)="closeDetailsModal()"
   >
     <section
       class="my-auto max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
@@ -377,7 +634,7 @@
           type="button"
           class="text-2xl text-slate-400 hover:text-slate-700"
           aria-label="Close details"
-          (click)="closeDetails()"
+          (click)="closeDetailsModal()"
         >
           &times;
         </button>
@@ -386,7 +643,7 @@
       <div class="mb-5">
         <span
           class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
-          [ngClass]="statusClass(shipment.status)"
+          [ngClass]="getStatusClass(shipment.status)"
         >
           {{ shipment.status }}
         </span>
@@ -394,9 +651,20 @@
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <p class="text-sm text-slate-500">Customer</p>
-          <p class="mt-1 font-medium text-slate-900">{{ shipment.customerName }}</p>
-          <p class="mt-1 break-all text-sm text-slate-500">{{ shipment.customerEmail }}</p>
+          <p class="text-sm text-slate-500">Shipment Number</p>
+          <p class="mt-1 font-medium text-slate-900">{{ shipment.shipmentNumber }}</p>
+        </div>
+
+        <div>
+          <p class="text-sm text-slate-500">Order Number</p>
+          <p class="mt-1 font-medium text-slate-900">{{ shipment.orderNumber }}</p>
+        </div>
+
+        <div>
+          <p class="text-sm text-slate-500">Customer ID</p>
+          <p class="mt-1 font-medium text-slate-900">
+            {{ shipment.customerId ?? 'Not available' }}
+          </p>
         </div>
 
         <div>
@@ -406,7 +674,7 @@
 
         <div>
           <p class="text-sm text-slate-500">Tracking Number</p>
-          <p class="mt-1 font-medium text-slate-900">
+          <p class="mt-1 break-all font-medium text-slate-900">
             {{ shipment.trackingNumber || 'Not assigned' }}
           </p>
         </div>
@@ -434,11 +702,13 @@
 
         <div class="sm:col-span-2">
           <p class="text-sm text-slate-500">Delivery Address</p>
-          <p class="mt-1 font-medium text-slate-900">{{ shipment.deliveryAddress }}</p>
+          <p class="mt-1 break-words font-medium text-slate-900">
+            {{ shipment.deliveryAddress }}
+          </p>
         </div>
 
         <div class="sm:col-span-2">
-          <p class="text-sm text-slate-500">Notes</p>
+          <p class="text-sm text-slate-500">Delivery Notes</p>
           <p class="mt-1 text-slate-800">{{ shipment.notes || 'No notes added.' }}</p>
         </div>
       </div>
@@ -450,15 +720,17 @@
           class="form-input"
           [ngModel]="shipment.status"
           (ngModelChange)="updateStatus(shipment, $event)"
+          [disabled]="saving"
         >
           @for (status of shipmentStatuses; track status) {
             <option [value]="status">{{ status }}</option>
           }
         </select>
+        <p class="mt-2 text-xs text-slate-500">Status changes are saved through the backend API.</p>
       </div>
 
       <div class="mt-5 flex justify-end">
-        <button type="button" class="btn-secondary" (click)="closeDetails()">Close</button>
+        <button type="button" class="btn-secondary" (click)="closeDetailsModal()">Close</button>
       </div>
     </section>
   </div>

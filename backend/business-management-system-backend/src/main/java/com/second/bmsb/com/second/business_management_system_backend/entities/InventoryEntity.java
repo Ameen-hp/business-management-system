@@ -46,8 +46,18 @@ public class InventoryEntity {
     private LocalDateTime createdOn;
 
     private LocalDateTime updatedOn;
+    @Column(name = "reserved_quantity", nullable = false)
+    private Integer reservedQuantity = 0;
 
-    @PrePersist
+    public Integer getReservedQuantity() {
+		return reservedQuantity;
+	}
+
+	public void setReservedQuantity(Integer reservedQuantity) {
+		this.reservedQuantity = reservedQuantity;
+	}
+
+	@PrePersist
     protected void onCreate() {
         LocalDateTime now = LocalDateTime.now();
         createdOn = now;

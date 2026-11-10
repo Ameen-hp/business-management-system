@@ -1,8 +1,9 @@
+
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-
+import {ApiService} from '../../../core/guards/interceptors/services/api.service';
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -10,53 +11,95 @@ import { Router } from '@angular/router';
   templateUrl: './login.html',
 })
 export class Login {
+
   loginId = '';
   password = '';
   showPassword = false;
   loading = false;
   error = '';
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private apiService: ApiService
+  ) {}
 
   login(): void {
+
     this.error = '';
 
-    const loginId = this.loginId.trim().toLowerCase();
+    const email = this.loginId.trim().toLowerCase();
     const password = this.password;
 
-    if (!loginId || !password) {
-      this.error = 'Please enter your login ID and password.';
+    if (!email || !password) {
+      this.error = 'Please enter your email and password.';
       return;
     }
 
-    // Temporary dummy Admin login
-    if (loginId === 'admin@test.com' && password === 'Admin@123') {
-      sessionStorage.setItem('userId', '1');
-      sessionStorage.setItem('fullName', 'Test Admin');
-      sessionStorage.setItem('role', 'ADMIN');
-      sessionStorage.setItem('accessToken', 'dummy-test-token');
-      sessionStorage.removeItem('customerId');
+    this.loading = true;
 
-      this.router.navigate(['/admin/dashboard']);
-      return;
-    }
+    this.apiService.loginApi({
+      email,
+      password
+    }).subscribe({
 
-    // Temporary dummy Customer login
-    if (loginId === 'muhammad@gmail.com' && password === 'muhammad123') {
-      sessionStorage.setItem('userId', '3');
-      sessionStorage.setItem('customerId', '3');
-      sessionStorage.setItem('fullName', 'Muhammad');
-      sessionStorage.setItem('role', 'CUSTOMER');
-      sessionStorage.setItem('accessToken', 'dummy-test-token');
+      next: (response) => {
+       console.log('Login successful:', response);
+        // Remove previous login information
+        sessionStorage.removeItem('userId');
+        sessionStorage.removeItem('customerId');
+        sessionStorage.removeItem('fullName');
+        sessionStorage.removeItem('role');
+        sessionStorage.removeItem('accessToken');
+        sessionStorage.removeItem('email');
 
-      this.router.navigate(['/customer/catalog']);
-      return;
-    }
+        // Store authenticated user information
+        sessionStorage.setItem('userId', response.userId.toString());
+        sessionStorage.setItem('fullName', response.fullName);
+        sessionStorage.setItem('email', response.email);
+        sessionStorage.setItem('accessToken', response.accessToken);
 
-    this.error = 'Invalid login ID or password.';
+        if (response.isAdmin) {
+
+          sessionStorage.setItem('role', 'ADMIN');
+
+          this.router.navigate(['/admin/dashboard']);
+
+        } else {
+
+          sessionStorage.setItem('role', 'CUSTOMER');
+          sessionStorage.setItem(
+            'customerId',
+            response.userId.toString()
+          );
+
+          this.router.navigate(['/customer/catalog']);
+        }
+
+      },
+
+      error: (err) => {
+
+        if (err.status === 401) {
+          this.error = 'Invalid email or password.';
+        } else if (err.status === 403) {
+          this.error = 'Your account is not authorized.';
+        } else if (err.status === 0) {
+          this.error = 'Unable to connect to the server. Please try again.';
+        } else {
+          this.error = err.error?.message || 'Login failed. Please try again.';
+        }
+
+        this.loading = false;
+      },
+
+      complete: () => {
+        this.loading = false;
+      }
+
+    });
   }
 
-  // Keep this method if your HTML currently calls submit().
+  // Keep this method if your HTML calls submit()
   submit(): void {
     this.login();
   }

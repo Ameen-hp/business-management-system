@@ -1,5 +1,6 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ChangeDetectorRef, PLATFORM_ID, Inject, inject } from '@angular/core';
+
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ApiService } from '../../../core/guards/interceptors/services/api.service';
 import { OrderResponse } from '../../../shared/models/order.model';
 
@@ -11,25 +12,51 @@ import { OrderResponse } from '../../../shared/models/order.model';
 })
 export class CustomerInvoicesComponent implements OnInit {
   private api = inject(ApiService);
+  private cdr = inject(ChangeDetectorRef);
+
+  private isBrowser: boolean;
 
   orders: OrderResponse[] = [];
   loading = false;
   error = '';
 
+  constructor(@Inject(PLATFORM_ID) platformId: object) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
+
   ngOnInit(): void {
-    this.loadInvoices();
+    if (this.isBrowser) {
+      this.loadInvoices();
+    }
   }
 
   loadInvoices(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+
     this.loading = true;
     this.error = '';
+    this.cdr.detectChanges();
 
     const storedCustomerId = sessionStorage.getItem('customerId');
+
+    if (
+      !storedCustomerId ||
+      !Number.isFinite(Number(storedCustomerId)) ||
+      Number(storedCustomerId) <= 0
+    ) {
+      this.error = 'Customer ID is missing or invalid. Please log in again.';
+      this.loading = false;
+      return;
+    }
+
     const customerId = Number(storedCustomerId);
 
     if (!storedCustomerId || !Number.isInteger(customerId) || customerId <= 0) {
       this.error = 'Customer information is missing. Please sign in.';
       this.loading = false;
+      this.cdr.detectChanges();
       return;
     }
 
@@ -40,12 +67,16 @@ export class CustomerInvoicesComponent implements OnInit {
         this.orders = Array.isArray(data) ? data : [];
 
         this.loading = false;
+        this.cdr.detectChanges();
       },
+
       error: (err) => {
         console.error('Unable to load customer invoice records:', err);
 
+        this.orders = [];
         this.error = 'Unable to load your invoice records. Please try again.';
         this.loading = false;
+        this.cdr.detectChanges();
       },
     });
   }

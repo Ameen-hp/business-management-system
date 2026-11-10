@@ -1,22 +1,25 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
-
+import { DatePipe } from '@angular/common';
 import { ApiService } from '../../../core/guards/interceptors/services/api.service';
 import { ProductRequest, ProductResponse } from '../../../shared/models/product.model';
-
+import { Route, Router } from '@angular/router';
+import { NgModel } from '@angular/forms';
 type ProductStatus = 'Active' | 'Inactive';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [FormsModule, DecimalPipe],
+  imports: [FormsModule, DecimalPipe, DatePipe],
   templateUrl: './products.html',
   styleUrl: './products.css',
 })
 export class ProductsComponent implements OnInit {
   private apiService = inject(ApiService);
+  private cdr = inject(ChangeDetectorRef);
 
+  constructor(private router: Router) {}
   searchTerm = '';
   categoryFilter = 'All';
   statusFilter = 'All';
@@ -24,10 +27,23 @@ export class ProductsComponent implements OnInit {
   editingId: number | null = null;
   loading = false;
   saving = false;
-  private cdr = inject(ChangeDetectorRef);
-  categories = ['Electronics', 'Clothing', 'Office Supplies', 'Home Appliances'];
+
+  categories = [
+    'Electronics',
+    'Clothing',
+    'Office Supplies',
+    'Home Appliances',
+    'pen',
+    'notebook',
+    'chair',
+    'laptop',
+    'shoes',
+  ];
 
   products: ProductResponse[] = [];
+
+  selectedImage: File | null = null;
+  imagePreview: string | null = null;
 
   form = {
     name: '',
@@ -35,15 +51,14 @@ export class ProductsComponent implements OnInit {
     category: '',
     price: 0,
     description: '',
+    legalId: '',
   };
 
   ngOnInit(): void {
     this.loadProducts();
   }
 
-  // Load products from backend
-
-  // Load products from backend
+  // Load products
   loadProducts(): void {
     this.loading = true;
     this.cdr.markForCheck();
@@ -116,9 +131,52 @@ export class ProductsComponent implements OnInit {
       category: product.category,
       price: Number(product.price),
       description: product.description ?? '',
+      legalId: product.legalId ?? '',
     };
 
+    // Show existing image if the backend returned it as Base64
+    this.selectedImage = null;
+    this.imagePreview =
+      product.productImage && product.productImageContentType
+        ? `data:${product.productImageContentType};base64,${product.productImage}`
+        : null;
+
     this.showForm = true;
+  }
+
+  // Select and validate an image
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+    if (!allowedTypes.includes(file.type)) {
+      alert('Only JPEG, PNG, and WebP images are allowed.');
+      input.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Product image must not exceed 5 MB.');
+      input.value = '';
+      return;
+    }
+
+    this.selectedImage = file;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      this.imagePreview = reader.result as string;
+      this.cdr.markForCheck();
+    };
+
+    reader.readAsDataURL(file);
   }
 
   // Create or update product
@@ -127,6 +185,7 @@ export class ProductsComponent implements OnInit {
     const sku = this.form.sku.trim();
     const category = this.form.category;
     const description = this.form.description.trim();
+    const legalId = this.form.legalId.trim();
     const price = Number(this.form.price);
 
     if (!name || !sku || !category) {
@@ -154,52 +213,57 @@ export class ProductsComponent implements OnInit {
       category,
       price,
       description,
+      legalId,
     };
+
+    // FormData matches the Spring Boot multipart/form-data controller
+    const formData = new FormData();
+
+    formData.append(
+      'product',
+      new Blob([JSON.stringify(request)], {
+        type: 'application/json',
+      }),
+    );
+
+    if (this.selectedImage) {
+      formData.append('image', this.selectedImage);
+    }
 
     this.saving = true;
 
-    if (this.editingId !== null) {
-      this.apiService.updateProduct(this.editingId, request).subscribe({
-        next: (updatedProduct) => {
-          const index = this.products.findIndex((product) => product.id === updatedProduct.id);
+    const request$ =
+      this.editingId !== null
+        ? this.apiService.updateProduct(this.editingId, formData)
+        : this.apiService.createProduct(formData);
 
-          if (index !== -1) {
-            this.products[index] = updatedProduct;
-          } else {
-            this.products.unshift(updatedProduct);
-          }
+    request$.subscribe({
+      next: (savedProduct: ProductResponse) => {
+        const index = this.products.findIndex((product) => product.id === savedProduct.id);
 
-          this.saving = false;
-          this.closeForm();
-        },
-        error: (error) => {
-          console.error('Error updating product:', error);
-          this.saving = false;
-          alert(
-            error.status === 409
-              ? 'This SKU already exists. Please use a unique SKU.'
-              : 'Unable to update product. Please try again.',
-          );
-        },
-      });
-    } else {
-      this.apiService.createProduct(request).subscribe({
-        next: (createdProduct) => {
-          this.products.unshift(createdProduct);
-          this.saving = false;
-          this.closeForm();
-        },
-        error: (error) => {
-          console.error('Error creating product:', error);
-          this.saving = false;
-          alert(
-            error.status === 409
-              ? 'This SKU already exists. Please use a unique SKU.'
-              : 'Unable to create product. Please try again.',
-          );
-        },
-      });
-    }
+        if (index !== -1) {
+          this.products[index] = savedProduct;
+        } else {
+          this.products.unshift(savedProduct);
+        }
+
+        this.saving = false;
+        this.closeForm();
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Error saving product:', error);
+
+        this.saving = false;
+        this.cdr.markForCheck();
+
+        alert(
+          error.status === 409
+            ? 'This SKU already exists. Please use a unique SKU.'
+            : 'Unable to save product. Please check the backend and try again.',
+        );
+      },
+    });
   }
 
   // Activate or deactivate product
@@ -213,6 +277,8 @@ export class ProductsComponent implements OnInit {
         if (index !== -1) {
           this.products[index] = updatedProduct;
         }
+
+        this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('Error updating product status:', error);
@@ -221,7 +287,7 @@ export class ProductsComponent implements OnInit {
     });
   }
 
-  // Delete product through API, if needed
+  // Delete product
   deleteProduct(product: ProductResponse): void {
     const confirmed = confirm(`Are you sure you want to delete "${product.name}"?`);
 
@@ -232,6 +298,8 @@ export class ProductsComponent implements OnInit {
     this.apiService.deleteProduct(product.id).subscribe({
       next: () => {
         this.products = this.products.filter((item) => item.id !== product.id);
+
+        this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('Error deleting product:', error);
@@ -252,6 +320,24 @@ export class ProductsComponent implements OnInit {
       category: '',
       price: 0,
       description: '',
+      legalId: '',
     };
+
+    this.selectedImage = null;
+    this.imagePreview = null;
+  }
+
+  selectedProduct: ProductResponse | null = null;
+
+  openProductDetails(product: ProductResponse): void {
+    this.selectedProduct = product;
+  }
+
+  closeProductDetails(): void {
+    this.selectedProduct = null;
+  }
+
+  openLegalIdPage(legalId: string): void {
+    this.router.navigate(['/products/legal-id', legalId]);
   }
 }

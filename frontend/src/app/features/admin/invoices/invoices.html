@@ -6,7 +6,24 @@
         View customer invoices, outstanding balances, and payment status.
       </p>
     </div>
+
+    <button class="btn-secondary" type="button" (click)="loadInvoices()" [disabled]="loading">
+      {{ loading ? 'Loading...' : 'Refresh Invoices' }}
+    </button>
   </div>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="app-card mb-6 text-center text-slate-500">Loading invoices...</div>
+  }
+
+  <!-- Error -->
+  @if (errorMessage) {
+    <div class="app-card mb-6 text-red-600">
+      <p>{{ errorMessage }}</p>
+      <button class="btn-secondary mt-3" type="button" (click)="loadInvoices()">Try Again</button>
+    </div>
+  }
 
   <!-- Summary -->
   <div class="stats-grid mb-6">
@@ -43,7 +60,7 @@
   <div class="app-card mb-6">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div>
-        <label class="form-label" for="invoiceSearch">Search invoices</label>
+        <label class="form-label" for="invoiceSearch"> Search invoices </label>
         <input
           id="invoiceSearch"
           class="form-input"
@@ -54,7 +71,7 @@
       </div>
 
       <div>
-        <label class="form-label" for="invoiceStatus">Invoice status</label>
+        <label class="form-label" for="invoiceStatus"> Invoice status </label>
         <select
           id="invoiceStatus"
           class="form-input"
@@ -106,16 +123,20 @@
               </td>
 
               <td>
-                <p class="font-medium text-slate-800">{{ invoice.customerName }}</p>
-                <p class="mt-1 text-xs text-slate-500">{{ invoice.customerEmail }}</p>
+                <p class="font-medium text-slate-800">
+                  {{ invoice.customerName }}
+                </p>
+                <p class="mt-1 text-xs text-slate-500">
+                  {{ invoice.customerEmail || '—' }}
+                </p>
               </td>
 
               <td class="whitespace-nowrap">
-                {{ invoice.invoiceDate | date: 'dd MMM yyyy' }}
+                {{ invoice.invoiceDate ? (invoice.invoiceDate | date: 'dd MMM yyyy') : '—' }}
               </td>
 
               <td class="whitespace-nowrap">
-                {{ invoice.dueDate | date: 'dd MMM yyyy' }}
+                {{ invoice.dueDate ? (invoice.dueDate | date: 'dd MMM yyyy') : '—' }}
               </td>
 
               <td class="whitespace-nowrap font-medium">
@@ -129,7 +150,7 @@
               <td>
                 <span
                   class="whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium"
-                  [class]="getStatusClass(invoice.status)"
+                  [ngClass]="getStatusClass(invoice.status)"
                 >
                   {{ invoice.status }}
                 </span>
@@ -146,9 +167,11 @@
               </td>
             </tr>
           } @empty {
-            <tr>
-              <td colspan="8" class="py-8 text-center text-slate-500">No invoices found.</td>
-            </tr>
+            @if (!loading && !errorMessage) {
+              <tr>
+                <td colspan="8" class="py-8 text-center text-slate-500">No invoices found.</td>
+              </tr>
+            }
           }
         </tbody>
       </table>
@@ -164,7 +187,9 @@
         <div class="mb-6 flex items-start justify-between gap-4">
           <div>
             <h2 class="text-xl font-bold text-slate-800">Invoice Details</h2>
-            <p class="mt-1 text-sm text-slate-500">{{ invoice.invoiceNumber }}</p>
+            <p class="mt-1 text-sm text-slate-500">
+              {{ invoice.invoiceNumber }}
+            </p>
           </div>
 
           <button class="btn-secondary" type="button" (click)="closeInvoice()">Close</button>
@@ -187,14 +212,21 @@
             <div>
               <p class="text-xs uppercase text-slate-500">Bill To</p>
               <p class="mt-1 font-semibold">{{ invoice.customerName }}</p>
-              <p class="text-sm text-slate-500">{{ invoice.customerEmail }}</p>
+              <p class="text-sm text-slate-500">
+                {{ invoice.customerEmail || '—' }}
+              </p>
             </div>
 
             <div>
               <p class="text-xs uppercase text-slate-500">Invoice Date</p>
-              <p class="mt-1">{{ invoice.invoiceDate | date: 'dd MMM yyyy' }}</p>
+              <p class="mt-1">
+                {{ invoice.invoiceDate ? (invoice.invoiceDate | date: 'dd MMM yyyy') : '—' }}
+              </p>
+
               <p class="mt-2 text-xs uppercase text-slate-500">Due Date</p>
-              <p class="mt-1">{{ invoice.dueDate | date: 'dd MMM yyyy' }}</p>
+              <p class="mt-1">
+                {{ invoice.dueDate ? (invoice.dueDate | date: 'dd MMM yyyy') : '—' }}
+              </p>
             </div>
           </div>
 
@@ -211,13 +243,19 @@
               </thead>
 
               <tbody>
-                @for (item of invoice.items; track item.sku) {
+                @for (item of invoice.items; track $index) {
                   <tr>
                     <td>{{ item.productName }}</td>
                     <td>{{ item.sku }}</td>
                     <td>{{ item.quantity }}</td>
                     <td>Rs. {{ item.unitPrice | number: '1.0-2' }}</td>
                     <td>Rs. {{ item.quantity * item.unitPrice | number: '1.0-2' }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5" class="py-6 text-center text-slate-500">
+                      No invoice items found.
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -248,7 +286,14 @@
 
         <div class="mt-6 flex flex-wrap justify-end gap-3 print:hidden">
           <button class="btn-secondary" type="button" (click)="closeInvoice()">Close</button>
-          <button class="btn-primary" type="button" (click)="printInvoice()">Print Invoice</button>
+          <button
+            type="button"
+            (click)="sendInvoiceEmail(invoice.id)"
+            [disabled]="sendingInvoiceId !== null"
+            class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {{ sendingInvoiceId === invoice.id ? 'Sending...' : 'Send Email' }}
+          </button>
         </div>
       </div>
     </div>
