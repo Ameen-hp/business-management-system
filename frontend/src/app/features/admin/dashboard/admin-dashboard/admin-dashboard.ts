@@ -1,7 +1,8 @@
-
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { finalize } from 'rxjs';
+
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+
+import { finalize, timeout } from 'rxjs';
 
 import { ApiService } from '../../../../core/guards/interceptors/services/api.service';
 
@@ -11,33 +12,53 @@ import {
   RecentOrder,
   OrderStatus,
 } from '../../../../shared/models/dashboard.model';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDashboard implements OnInit {
+  constructor(
+    private api: ApiService,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
-  constructor(private api: ApiService) {}
-
-  today = new Date();
+  readonly today = new Date();
 
   dashboardData: DashboardResponse | null = null;
 
   isLoading = false;
   errorMessage = '';
 
+  // Cached dashboard values
+  stats: DashboardStat[] = [];
+
+  salesData: DashboardResponse['monthlySales'] = [];
+
+  recentOrders: RecentOrder[] = [];
+
+  inventoryAlerts: DashboardResponse['inventoryAlerts'] = [];
+
+  completedOrders = 0;
+  pendingOrders = 0;
+  processingOrders = 0;
+  cancelledOrders = 0;
+
+  maxSales = 1;
+  maxOrders = 1;
+
+  // Initialize dashboard
   ngOnInit(): void {
     this.loadDashboardData();
   }
 
-  // Load dashboard data from backend
-
+  // Load dashboard data
   loadDashboardData(): void {
-
     if (this.isLoading) {
       return;
     }
@@ -45,41 +66,58 @@ export class AdminDashboard implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.api.getDashboardData()
+    this.cdr.markForCheck();
+
+    console.time('Dashboard API Duration');
+
+    this.api
+      .getDashboardData()
       .pipe(
+        // Prevent indefinite loading
+        timeout({ first: 30000 }),
+
+        // Always reset loading state
         finalize(() => {
           this.isLoading = false;
-        })
+
+          console.timeEnd('Dashboard API Duration');
+
+          this.cdr.markForCheck();
+        }),
       )
       .subscribe({
-
+        // Successful API response
         next: (response: DashboardResponse) => {
+          console.log('Dashboard response received:', response);
+
           this.dashboardData = response;
+
+          this.prepareDashboardData(response);
+
+          console.log('Dashboard data prepared successfully.');
+
+          // Update OnPush component view
+          this.cdr.markForCheck();
         },
 
+        // API error handling
         error: (error) => {
-
           console.error('Dashboard API error:', error);
 
           this.errorMessage =
-            error.error?.message ||
-            'Unable to load dashboard data. Please try again.';
-        },
+            error.name === 'TimeoutError'
+              ? 'Dashboard request timed out. Please try again.'
+              : error.error?.message || 'Unable to load dashboard data. Please try again.';
 
+          this.cdr.markForCheck();
+        },
       });
   }
 
-  // Dashboard statistics
-
-  get stats(): DashboardStat[] {
-
-    const data = this.dashboardData;
-
-    if (!data) {
-      return [];
-    }
-
-    return [
+  // Prepare all dashboard calculations once
+  private prepareDashboardData(data: DashboardResponse): void {
+    // Dashboard statistics
+    this.stats = [
       {
         title: 'Total Products',
         value: Number(data.totalProducts || 0).toLocaleString(),
@@ -88,6 +126,7 @@ export class AdminDashboard implements OnInit {
         iconClass: 'bg-blue-50 text-blue-600',
         trendClass: 'text-emerald-600',
       },
+
       {
         title: 'Total Customers',
         value: Number(data.totalCustomers || 0).toLocaleString(),
@@ -96,6 +135,7 @@ export class AdminDashboard implements OnInit {
         iconClass: 'bg-violet-50 text-violet-600',
         trendClass: 'text-emerald-600',
       },
+
       {
         title: 'Total Orders',
         value: Number(data.totalOrders || 0).toLocaleString(),
@@ -104,6 +144,7 @@ export class AdminDashboard implements OnInit {
         iconClass: 'bg-amber-50 text-amber-600',
         trendClass: 'text-emerald-600',
       },
+
       {
         title: 'Total Revenue',
         value: `Rs ${Number(data.totalRevenue || 0).toLocaleString('en-PK', {
@@ -116,76 +157,60 @@ export class AdminDashboard implements OnInit {
         trendClass: 'text-emerald-600',
       },
     ];
+
+    // Monthly sales
+    this.salesData = data.monthlySales ?? [];
+
+    this.maxSales = Math.max(1, ...this.salesData.map((item) => Number(item.sales) || 0));
+
+    this.maxOrders = Math.max(1, ...this.salesData.map((item) => Number(item.orders) || 0));
+
+    // Recent orders
+    this.recentOrders = data.recentOrders ?? [];
+
+    this.completedOrders = 0;
+    this.pendingOrders = 0;
+    this.processingOrders = 0;
+    this.cancelledOrders = 0;
+
+    for (const order of this.recentOrders) {
+      switch (order.status) {
+        case 'Completed':
+          this.completedOrders++;
+          break;
+
+        case 'Pending':
+          this.pendingOrders++;
+          break;
+
+        case 'Processing':
+          this.processingOrders++;
+          break;
+
+        case 'Cancelled':
+          this.cancelledOrders++;
+          break;
+      }
+    }
+
+    // Inventory alerts
+    this.inventoryAlerts = data.inventoryAlerts ?? [];
   }
 
-  // Monthly sales and orders
-
-  get salesData() {
-    return this.dashboardData?.monthlySales ?? [];
-  }
-
-  // Recent orders
-
-  get recentOrders(): RecentOrder[] {
-    return this.dashboardData?.recentOrders ?? [];
-  }
-
-  // Inventory alerts
-
-  get inventoryAlerts() {
-    return this.dashboardData?.inventoryAlerts ?? [];
-  }
-
-  // Order status counts (latest five orders only)
-
-  get completedOrders(): number {
-    return this.recentOrders.filter(
-      order => order.status === 'Completed'
-    ).length;
-  }
-
-  get pendingOrders(): number {
-    return this.recentOrders.filter(
-      order => order.status === 'Pending'
-    ).length;
-  }
-
-  get processingOrders(): number {
-    return this.recentOrders.filter(
-      order => order.status === 'Processing'
-    ).length;
-  }
-
-  get cancelledOrders(): number {
-    return this.recentOrders.filter(
-      order => order.status === 'Cancelled'
-    ).length;
-  }
-
-  // Maximum values for chart scaling
-
-  get maxSales(): number {
-    return Math.max(
-      ...this.salesData.map(item => Number(item.sales)),
-      1
-    );
-  }
-
-  get maxOrders(): number {
-    return Math.max(
-      ...this.salesData.map(item => Number(item.orders)),
-      1
-    );
+  // Refresh dashboard
+  refreshDashboard(): void {
+    this.loadDashboardData();
   }
 
   // Order status styling
-
   statusClass(status: OrderStatus): string {
-
     const classes: Record<OrderStatus, string> = {
       Completed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+
       Processing: 'bg-blue-50 text-blue-700 ring-blue-600/20',
+
       Pending: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+
       Cancelled: 'bg-red-50 text-red-700 ring-red-600/20',
     };
 
@@ -193,11 +218,7 @@ export class AdminDashboard implements OnInit {
   }
 
   // Inventory alert styling
-
   alertClass(level: string): string {
-
-    return level === 'Critical'
-      ? 'bg-red-50 text-red-700'
-      : 'bg-amber-50 text-amber-700';
+    return level === 'Critical' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700';
   }
 }

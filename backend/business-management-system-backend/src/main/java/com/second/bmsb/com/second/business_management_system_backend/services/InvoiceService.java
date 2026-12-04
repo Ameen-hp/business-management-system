@@ -113,7 +113,7 @@ public InvoiceResponse createInvoiceForOrder(Long orderId) {
                 .map(item -> new InvoiceItemResponse(
                         item.getProductId(),
                         item.getProductName(),
-                        item.getSku(),
+                        item.getLegalId(),
                         item.getQuantity(),
                         item.getUnitPrice(),
                         item.getLineTotal()

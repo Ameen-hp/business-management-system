@@ -175,7 +175,7 @@ public class DashboardService {
 
                             return new DashboardResponseDto.InventoryAlertDto(
                                     inventory.getProduct().getName(),
-                                    inventory.getProduct().getSku(),
+                                    inventory.getProduct().getLegalId(),
                                     availableStock,
                                     level
                             );

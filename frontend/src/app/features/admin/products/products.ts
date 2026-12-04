@@ -1,11 +1,11 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DecimalPipe } from '@angular/common';
-import { DatePipe } from '@angular/common';
+import { DecimalPipe, DatePipe } from '@angular/common';
 import { ApiService } from '../../../core/guards/interceptors/services/api.service';
 import { ProductRequest, ProductResponse } from '../../../shared/models/product.model';
-import { Route, Router } from '@angular/router';
-import { NgModel } from '@angular/forms';
+import { Category } from '../../../shared/models/category.model';
+import { Router } from '@angular/router';
+
 type ProductStatus = 'Active' | 'Inactive';
 
 @Component({
@@ -20,26 +20,19 @@ export class ProductsComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   constructor(private router: Router) {}
+
   searchTerm = '';
   categoryFilter = 'All';
   statusFilter = 'All';
+
   showForm = false;
   editingId: number | null = null;
+
   loading = false;
   saving = false;
+  categoriesLoading = false;
 
-  categories = [
-    'Electronics',
-    'Clothing',
-    'Office Supplies',
-    'Home Appliances',
-    'pen',
-    'notebook',
-    'chair',
-    'laptop',
-    'shoes',
-  ];
-
+  categories: Category[] = [];
   products: ProductResponse[] = [];
 
   selectedImage: File | null = null;
@@ -47,15 +40,40 @@ export class ProductsComponent implements OnInit {
 
   form = {
     name: '',
-    sku: '',
-    category: '',
+    categoryId: null as number | null,
     price: 0,
     description: '',
     legalId: '',
   };
 
   ngOnInit(): void {
+    this.loadCategories();
     this.loadProducts();
+  }
+
+  // Load categories
+  loadCategories(): void {
+    this.categoriesLoading = true;
+
+    this.apiService.getAllCategories().subscribe({
+      next: (response) => {
+        this.categories = Array.isArray(response)
+          ? response.filter((category) => category.status === 'Active')
+          : [];
+
+        this.categoriesLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Error loading categories:', error);
+
+        this.categories = [];
+        this.categoriesLoading = false;
+        this.cdr.markForCheck();
+
+        alert('Unable to load categories. Please check the backend connection.');
+      },
+    });
   }
 
   // Load products
@@ -90,7 +108,7 @@ export class ProductsComponent implements OnInit {
     return this.products.filter((product) => {
       const matchesSearch =
         product.name.toLowerCase().includes(term) ||
-        product.sku.toLowerCase().includes(term) ||
+        (product.legalId ?? '').toLowerCase().includes(term) ||
         product.category.toLowerCase().includes(term);
 
       const matchesCategory =
@@ -127,15 +145,14 @@ export class ProductsComponent implements OnInit {
 
     this.form = {
       name: product.name,
-      sku: product.sku,
-      category: product.category,
+      categoryId: product.categoryId,
       price: Number(product.price),
       description: product.description ?? '',
       legalId: product.legalId ?? '',
     };
 
-    // Show existing image if the backend returned it as Base64
     this.selectedImage = null;
+
     this.imagePreview =
       product.productImage && product.productImageContentType
         ? `data:${product.productImageContentType};base64,${product.productImage}`
@@ -182,14 +199,13 @@ export class ProductsComponent implements OnInit {
   // Create or update product
   saveProduct(): void {
     const name = this.form.name.trim();
-    const sku = this.form.sku.trim();
-    const category = this.form.category;
+    const categoryId = this.form.categoryId;
     const description = this.form.description.trim();
     const legalId = this.form.legalId.trim();
     const price = Number(this.form.price);
 
-    if (!name || !sku || !category) {
-      alert('Please enter the product name, SKU, and category.');
+    if (!name || categoryId === null) {
+      alert('Please enter the product name and select a category.');
       return;
     }
 
@@ -198,25 +214,14 @@ export class ProductsComponent implements OnInit {
       return;
     }
 
-    const duplicateSku = this.products.some(
-      (product) => product.sku.toLowerCase() === sku.toLowerCase() && product.id !== this.editingId,
-    );
-
-    if (duplicateSku) {
-      alert('This SKU already exists. Please use a unique SKU.');
-      return;
-    }
-
     const request: ProductRequest = {
       name,
-      sku,
-      category,
+      categoryId,
       price,
       description,
       legalId,
     };
 
-    // FormData matches the Spring Boot multipart/form-data controller
     const formData = new FormData();
 
     formData.append(
@@ -259,7 +264,7 @@ export class ProductsComponent implements OnInit {
 
         alert(
           error.status === 409
-            ? 'This SKU already exists. Please use a unique SKU.'
+            ? 'This product already exists.'
             : 'Unable to save product. Please check the backend and try again.',
         );
       },
@@ -298,7 +303,6 @@ export class ProductsComponent implements OnInit {
     this.apiService.deleteProduct(product.id).subscribe({
       next: () => {
         this.products = this.products.filter((item) => item.id !== product.id);
-
         this.cdr.markForCheck();
       },
       error: (error) => {
@@ -316,8 +320,7 @@ export class ProductsComponent implements OnInit {
   private resetForm(): void {
     this.form = {
       name: '',
-      sku: '',
-      category: '',
+      categoryId: null,
       price: 0,
       description: '',
       legalId: '',

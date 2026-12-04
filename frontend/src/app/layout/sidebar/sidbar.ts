@@ -112,9 +112,14 @@ export class AdminSidebar implements OnInit {
             route: '/admin/products',
           },
           {
-            label: 'Inventory',
-            icon: '▥',
-            route: '/admin/inventory',
+            label: 'Suppliers',
+            icon: '🏭',
+            route: '/admin/suppliers',
+          },
+          {
+            label: 'Supplies',
+            icon: '📦',
+            route: '/admin/supplies',
           },
         ],
       },
@@ -180,6 +185,11 @@ export class AdminSidebar implements OnInit {
             label: 'My Orders',
             icon: '▤',
             route: '/customer/orders',
+          },
+          {
+            label: 'Track My Order',
+            icon: '📦',
+            route: '/customer/tracking',
           },
           {
             label: 'My Invoices',

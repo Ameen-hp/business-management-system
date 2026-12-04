@@ -2,16 +2,7 @@ import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { ApiService } from '../../../core/guards/interceptors/services/api.service';
-import { ProductResponse } from '../../../shared/models//product.model';
-
-interface Category {
-  id: number;
-  name: string;
-  description: string;
-  status: 'Active' | 'Inactive';
-  productCount: number;
-  createdAt: string;
-}
+import { Category } from '../../../shared/models/category.model';
 
 @Component({
   selector: 'app-categories',
@@ -29,10 +20,9 @@ export class CategoriesComponent implements OnInit {
   editingId: number | null = null;
   loading = false;
 
-  // Fixed categories; product counts come from the backend.
   categories: Category[] = [];
-  products: ProductResponse[] = [];
   deletingCategoryId: number | null = null;
+
   form = {
     name: '',
     description: '',
@@ -42,53 +32,22 @@ export class CategoriesComponent implements OnInit {
     this.loadCategories();
   }
 
+  // Load categories from backend
   loadCategories(): void {
     this.loading = true;
     this.cdr.markForCheck();
 
-    this.apiService.getAllProducts().subscribe({
+    this.apiService.getAllCategories().subscribe({
       next: (response) => {
-        console.log('Products received:', response);
+        this.categories = Array.isArray(response) ? response : [];
 
-        this.products = Array.isArray(response) ? response : [];
-
-        const categoryMap = new Map<string, Category>();
-
-        this.products.forEach((product, index) => {
-          const name = product.category?.trim();
-
-          if (!name) {
-            return;
-          }
-
-          const key = name.toLowerCase();
-          const existingCategory = categoryMap.get(key);
-
-          if (existingCategory) {
-            existingCategory.productCount++;
-          } else {
-            categoryMap.set(key, {
-              id: index + 1,
-              name,
-              description: '',
-              status: 'Active',
-              productCount: 1,
-              createdAt: '',
-            });
-          }
-        });
-
-        // Assign categories after grouping products.
-        this.categories = Array.from(categoryMap.values());
-
-        console.log('Categories displayed:', this.categories);
-        console.log('Total categories:', this.categories.length);
+        console.log('Categories received:', this.categories);
 
         this.loading = false;
         this.cdr.markForCheck();
       },
       error: (error) => {
-        console.error('Failed to load products:', error);
+        console.error('Failed to load categories:', error);
 
         this.loading = false;
         this.cdr.markForCheck();
@@ -96,39 +55,7 @@ export class CategoriesComponent implements OnInit {
     });
   }
 
-  // Fetch products and calculate each category's product count.
-
-  // loadProductCounts(): void {
-  //   this.loading = true;
-
-  //   this.apiService.getAllProducts().subscribe({
-  //     next: (response) => {
-  //       console.log('Products received:', response);
-
-  //       this.products = Array.isArray(response) ? response : [];
-
-  //       this.categories = this.categories.map((category) => {
-  //         const count = this.products.filter(
-  //           (product) =>
-  //             product.category?.trim().toLowerCase() === category.name?.trim().toLowerCase(),
-  //         ).length;
-
-  //         return {
-  //           ...category,
-  //           productCount: count,
-  //         };
-  //       });
-
-  //       console.log('Updated categories:', this.categories);
-  //       this.loading = false;
-  //     },
-  //     error: (error) => {
-  //       console.error('Failed to load products:', error);
-  //       this.loading = false;
-  //     },
-  //   });
-  // }
-
+  // Search categories
   get filteredCategories(): Category[] {
     const term = this.searchTerm.trim().toLowerCase();
 
@@ -139,39 +66,45 @@ export class CategoriesComponent implements OnInit {
     return this.categories.filter(
       (category) =>
         category.name.toLowerCase().includes(term) ||
-        category.description.toLowerCase().includes(term),
+        (category.description ?? '').toLowerCase().includes(term),
     );
   }
 
+  // Count active categories
   get activeCount(): number {
-    return this.categories.filter((c) => c.status === 'Active').length;
+    return this.categories.filter((category) => category.status === 'Active').length;
   }
 
+  // Count inactive categories
   get inactiveCount(): number {
-    return this.categories.filter((c) => c.status === 'Inactive').length;
+    return this.categories.filter((category) => category.status === 'Inactive').length;
   }
 
+  // Total products across all categories
   get totalProducts(): number {
     return this.categories.reduce((total, category) => total + category.productCount, 0);
   }
 
+  // Open create form
   openCreateForm(): void {
     this.editingId = null;
     this.resetForm();
     this.showForm = true;
   }
 
+  // Open edit form
   openEditForm(category: Category): void {
     this.editingId = category.id;
 
     this.form = {
       name: category.name,
-      description: category.description,
+      description: category.description ?? '',
     };
 
     this.showForm = true;
   }
 
+  // Create or update category
   saveCategory(): void {
     const name = this.form.name.trim();
     const description = this.form.description.trim();
@@ -191,116 +124,129 @@ export class CategoriesComponent implements OnInit {
       return;
     }
 
-    if (this.editingId !== null) {
-      const category = this.categories.find((c) => c.id === this.editingId);
+    const request = {
+      name,
+      description,
+      status:
+        this.editingId === null
+          ? 'Active'
+          : (this.categories.find((category) => category.id === this.editingId)?.status ??
+            'Active'),
+    };
 
-      if (category) {
-        category.name = name;
-        category.description = description;
-      }
+    this.loading = true;
+    this.cdr.markForCheck();
+
+    if (this.editingId !== null) {
+      // Update existing category
+      this.apiService.updateCategory(this.editingId, request).subscribe({
+        next: () => {
+          alert('Category updated successfully.');
+
+          this.closeForm();
+          this.loadCategories();
+        },
+        error: (error) => {
+          console.error('Failed to update category:', error);
+
+          alert(error.error?.message || 'Unable to update category.');
+
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+      });
     } else {
-      this.categories.unshift({
-        id: Math.max(0, ...this.categories.map((c) => c.id)) + 1,
-        name,
-        description,
-        status: 'Active',
-        productCount: 0,
-        createdAt: new Date().toISOString().slice(0, 10),
+      // Create new category
+      console.log('Creating new category with request:', request);
+      this.apiService.createCategory(request).subscribe({
+        next: () => {
+          alert('Category created successfully.');
+
+          this.closeForm();
+          this.loadCategories();
+        },
+        error: (error) => {
+          console.error('Failed to create category:', error);
+
+          alert(error.error?.message || 'Unable to create category.');
+
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
       });
     }
-
-    this.closeForm();
   }
 
+  // Toggle category status
   toggleStatus(category: Category): void {
-    category.status = category.status === 'Active' ? 'Inactive' : 'Active';
+    const newStatus = category.status === 'Active' ? 'Inactive' : 'Active';
+
+    this.apiService.updateCategoryStatus(category.id, newStatus).subscribe({
+      next: () => {
+        category.status = newStatus;
+
+        console.log(`Category ${category.name} status updated to ${newStatus}`);
+
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Failed to update category status:', error);
+
+        alert(error.error?.message || 'Unable to update category status.');
+      },
+    });
   }
 
-  closeForm(): void {
-    this.showForm = false;
-    this.resetForm();
-  }
-
-  private resetForm(): void {
-    this.form = {
-      name: '',
-      description: '',
-    };
-  }
-
+  // Delete category
   deleteCategory(category: Category): void {
-    const categoryProducts = this.productsForCategory(category.name);
-
     const message =
-      categoryProducts.length > 0
-        ? `The category "${category.name}" contains ${categoryProducts.length} product(s).\n\n` +
-          `Deleting this category will permanently delete those products.\n\n` +
-          `Are you sure you want to continue?`
-        : `Are you sure you want to remove the category "${category.name}"?`;
+      category.productCount > 0
+        ? `The category "${category.name}" contains ${category.productCount} product(s).\n\n` +
+          `You cannot delete a category while products are associated with it.\n\n` +
+          `Please reassign or remove those products first.`
+        : `Are you sure you want to delete the category "${category.name}"?`;
+
+    if (category.productCount > 0) {
+      alert(message);
+      return;
+    }
 
     if (!confirm(message)) {
       return;
     }
 
-    // No products belong to this category.
-    // Since categories are generated from products, there is no
-    // backend category record to delete.
-    if (categoryProducts.length === 0) {
-      this.categories = this.categories.filter(
-        (item) => item.name.toLowerCase() !== category.name.toLowerCase(),
-      );
-      return;
-    }
-
     this.deletingCategoryId = category.id;
+    this.cdr.markForCheck();
 
-    let completedCount = 0;
-    let deletedCount = 0;
-    let failedCount = 0;
+    this.apiService.deleteCategory(category.id).subscribe({
+      next: () => {
+        alert(`Category "${category.name}" deleted successfully.`);
 
-    const finishDeletion = (): void => {
-      completedCount++;
+        this.deletingCategoryId = null;
+        this.loadCategories();
+      },
+      error: (error) => {
+        console.error('Failed to delete category:', error);
 
-      if (completedCount !== categoryProducts.length) {
-        return;
-      }
+        alert(error.error?.message || 'Unable to delete category.');
 
-      this.deletingCategoryId = null;
-
-      if (failedCount === 0) {
-        alert(
-          `Category "${category.name}" and all ${deletedCount} product(s) were deleted successfully.`,
-        );
-      } else {
-        alert(
-          `${deletedCount} product(s) deleted successfully, but ${failedCount} failed. ` +
-            `The category will remain if any products still belong to it.`,
-        );
-      }
-
-      // Fetch fresh products and rebuild the categories.
-      this.loadCategories();
-    };
-
-    categoryProducts.forEach((product) => {
-      this.apiService.deleteProduct(product.id).subscribe({
-        next: () => {
-          deletedCount++;
-          finishDeletion();
-        },
-        error: (error) => {
-          console.error(`Failed to delete product ${product.id}:`, error);
-          failedCount++;
-          finishDeletion();
-        },
-      });
+        this.deletingCategoryId = null;
+        this.cdr.markForCheck();
+      },
     });
   }
 
-  private productsForCategory(categoryName: string): ProductResponse[] {
-    // This method needs the current products list.
-    return this.products.filter(
-      (product) => product.category.trim().toLowerCase() === categoryName.trim().toLowerCase(),
-    );
+  // Close form
+  closeForm(): void {
+    this.showForm = false;
+    this.resetForm();
+  }
+
+  // Reset form
+  private resetForm(): void {
+    this.form = {
+      name: '',
+      description: '',
+    };
   }
 }

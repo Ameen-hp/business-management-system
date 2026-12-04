@@ -14,16 +14,10 @@ import java.math.BigDecimal;
 @Setter
 public class OpeningStockRequestDto {
 
-    @NotNull(message = "Opening quantity is required")
-    @Min(value = 1, message = "Opening quantity must be at least 1")
     private Integer quantity;
 
-    @NotNull(message = "Unit cost is required")
-    @DecimalMin(value = "0.00", message = "Unit cost cannot be negative")
     private BigDecimal unitCost;
 
-    @NotNull(message = "Reorder level is required")
-    @Min(value = 0, message = "Reorder level cannot be negative")
     private Integer reorderLevel;
 
     public Integer getQuantity() {

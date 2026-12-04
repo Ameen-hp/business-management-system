@@ -1,22 +1,29 @@
-<div class="page-container">
+<div class="page-container mx-auto w-full max-w-[1600px] min-w-0 px-3 py-4 sm:px-5 lg:px-8">
   <!-- Page heading -->
-  <div class="page-header flex-wrap gap-4">
-    <div>
-      <h1 class="page-title">Orders</h1>
-      <p class="page-description">
+  <header
+    class="page-header mb-4 flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:px-6 sm:py-5"
+  >
+    <div class="min-w-0">
+      <h1 class="page-title text-2xl font-bold tracking-tight text-slate-900">Orders</h1>
+      <p class="page-description mt-1 text-sm text-slate-500">
         Manage customer orders, review items, and track order progress.
       </p>
     </div>
 
-    <button class="btn-secondary" type="button" (click)="loadOrders()" [disabled]="loading">
+    <button
+      class="btn-secondary inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-[#0b4eb3] disabled:cursor-not-allowed disabled:opacity-50"
+      type="button"
+      (click)="loadOrders()"
+      [disabled]="loading"
+    >
       {{ loading ? 'Loading...' : 'Refresh Orders' }}
     </button>
-  </div>
+  </header>
 
   <!-- Error message -->
   @if (errorMessage) {
     <div
-      class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+      class="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
       role="alert"
     >
       {{ errorMessage }}
@@ -26,7 +33,7 @@
   <!-- Success message -->
   @if (successMessage) {
     <div
-      class="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700"
+      class="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700"
       role="status"
     >
       {{ successMessage }}
@@ -34,45 +41,53 @@
   }
 
   <!-- Summary cards -->
-  <div class="stats-grid mb-6">
-    <div class="app-card">
-      <p class="text-sm text-slate-500">Total Orders</p>
-      <h2 class="mt-2 text-2xl font-bold text-slate-800">
+  <section
+    aria-label="Order summary"
+    class="stats-grid mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4"
+  >
+    <div class="app-card min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Orders</p>
+      <p class="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-slate-900">
         {{ totalOrders }}
-      </h2>
+      </p>
     </div>
 
-    <div class="app-card">
-      <p class="text-sm text-slate-500">Pending Orders</p>
-      <h2 class="mt-2 text-2xl font-bold text-amber-600">
+    <div class="app-card min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Pending Orders</p>
+      <p class="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-amber-600">
         {{ pendingOrders }}
-      </h2>
+      </p>
     </div>
 
-    <div class="app-card">
-      <p class="text-sm text-slate-500">In Progress Orders</p>
-      <h2 class="mt-2 text-2xl font-bold text-blue-600">
+    <div class="app-card min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">In Progress Orders</p>
+      <p class="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-[#0b4eb3]">
         {{ inProgressOrders }}
-      </h2>
+      </p>
     </div>
 
-    <div class="app-card">
-      <p class="text-sm text-slate-500">Completed Orders</p>
-      <h2 class="mt-2 text-2xl font-bold text-green-600">
+    <div class="app-card min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Completed Orders</p>
+      <p class="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-emerald-600">
         {{ completedOrders }}
-      </h2>
+      </p>
     </div>
-  </div>
+  </section>
 
   <!-- Search and filters -->
-  <div class="app-card mb-6">
+  <section
+    aria-label="Order search and filters"
+    class="app-card mb-4 min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+  >
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <div>
-        <label class="form-label" for="orderSearch"> Search Orders </label>
+      <div class="min-w-0">
+        <label class="form-label mb-1.5 block text-sm font-medium text-slate-700" for="orderSearch">
+          Search Orders
+        </label>
 
         <input
           id="orderSearch"
-          class="form-input"
+          class="form-input w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 outline-none transition focus:border-[#0b4eb3]"
           type="text"
           name="orderSearch"
           [(ngModel)]="searchTerm"
@@ -80,12 +95,17 @@
         />
       </div>
 
-      <div>
-        <label class="form-label" for="orderStatusFilter"> Order Status </label>
+      <div class="min-w-0">
+        <label
+          class="form-label mb-1.5 block text-sm font-medium text-slate-700"
+          for="orderStatusFilter"
+        >
+          Order Status
+        </label>
 
         <select
           id="orderStatusFilter"
-          class="form-input"
+          class="form-input w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 outline-none transition focus:border-[#0b4eb3]"
           name="orderStatusFilter"
           [(ngModel)]="statusFilter"
         >
@@ -97,88 +117,141 @@
         </select>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Orders table -->
-  <div class="app-card">
-    <div class="mb-4">
-      <h2 class="text-lg font-semibold text-slate-800">Customer Orders</h2>
-
-      <p class="text-sm text-slate-500">{{ filteredOrders.length }} order(s) found</p>
+  <!-- Orders table section -->
+  <section
+    aria-label="Customer orders"
+    class="app-card min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm"
+  >
+    <div
+      class="flex flex-col gap-1 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+    >
+      <div>
+        <h2 class="text-base font-semibold text-slate-800">Customer Orders</h2>
+        <p class="mt-0.5 text-xs tabular-nums text-slate-500">
+          {{ filteredOrders.length }} order(s) found
+        </p>
+      </div>
     </div>
 
-    <div class="table-container">
-      <table class="app-table">
-        <thead>
+    <!-- Scrollable Table Wrapper (Only inner data section scrolls vertically) -->
+    <div
+      class="table-container max-h-[520px] w-full min-w-0 overflow-y-auto overflow-x-auto rounded-b-2xl"
+    >
+      <table class="app-table w-full min-w-[920px] border-collapse text-left text-sm">
+        <thead class="sticky top-0 z-10 border-b border-slate-200 bg-slate-50">
           <tr>
-            <th>Order</th>
-            <th>Customer</th>
-            <th>Date</th>
-            <th>Items</th>
-            <th>Total</th>
-            <th>Order Status</th>
-            <th>Actions</th>
+            <th
+              scope="col"
+              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+            >
+              Order
+            </th>
+            <th
+              scope="col"
+              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+            >
+              Customer
+            </th>
+            <th
+              scope="col"
+              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+            >
+              Date
+            </th>
+            <th
+              scope="col"
+              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+            >
+              Items
+            </th>
+            <th
+              scope="col"
+              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+            >
+              Total
+            </th>
+            <th
+              scope="col"
+              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+            >
+              Order Status
+            </th>
+            <th
+              scope="col"
+              class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-600"
+            >
+              Actions
+            </th>
           </tr>
         </thead>
 
-        <tbody>
+        <tbody class="divide-y divide-slate-100">
           @if (loading) {
             <tr>
-              <td colspan="7" class="py-8 text-center text-slate-500">
+              <td colspan="7" class="py-10 text-center text-sm text-slate-500">
                 Loading orders from the server...
               </td>
             </tr>
           } @else {
             @for (order of filteredOrders; track order.id) {
-              <tr>
-                <td>
-                  <span class="font-semibold text-blue-700">
+              <tr class="transition-colors hover:bg-blue-50/40">
+                <td class="whitespace-nowrap px-4 py-3 align-middle">
+                  <span class="font-semibold text-[#0b4eb3]">
                     {{ order.orderNumber }}
                   </span>
                 </td>
 
-                <td>
+                <td class="px-4 py-3 align-middle">
                   <p class="font-medium text-slate-800">
                     {{ order.customerName }}
                   </p>
 
-                  <p class="mt-1 text-xs text-slate-500">
+                  <p class="mt-0.5 text-xs text-slate-500">
                     {{ order.customerEmail }}
                   </p>
                 </td>
 
-                <td class="whitespace-nowrap">
+                <td class="whitespace-nowrap px-4 py-3 align-middle text-slate-700">
                   {{ order.orderDate | date: 'dd MMM yyyy' }}
                 </td>
 
-                <td>{{ getTotalItems(order) }}</td>
+                <td class="whitespace-nowrap px-4 py-3 align-middle tabular-nums text-slate-700">
+                  {{ getTotalItems(order) }}
+                </td>
 
-                <td class="whitespace-nowrap font-semibold">
+                <td
+                  class="whitespace-nowrap px-4 py-3 align-middle font-semibold tabular-nums text-slate-800"
+                >
                   Rs. {{ getOrderTotal(order) | number: '1.0-2' }}
                 </td>
 
-                <td>
+                <td class="whitespace-nowrap px-4 py-3 align-middle">
                   <span
-                    class="whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium"
+                    class="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold"
                     [ngClass]="getStatusClass(order.status)"
                   >
                     {{ order.status }}
                   </span>
                 </td>
 
-                <td>
-                  <button
-                    class="btn-secondary whitespace-nowrap"
-                    type="button"
-                    (click)="viewOrder(order)"
-                  >
-                    View Details
-                  </button>
+                <td class="whitespace-nowrap px-4 py-3 text-right align-middle">
+                  <div class="inline-flex flex-nowrap items-center justify-end gap-1.5">
+                    <button
+                      class="btn-secondary inline-flex items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-[#0b4eb3]"
+                      type="button"
+                      [attr.aria-label]="'View details for order ' + order.orderNumber"
+                      (click)="viewOrder(order)"
+                    >
+                      View Details
+                    </button>
+                  </div>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="7" class="py-8 text-center text-slate-500">
+                <td colspan="7" class="py-12 text-center text-sm text-slate-500">
                   @if (errorMessage) {
                     Orders could not be loaded. Check the error message above.
                   } @else {
@@ -191,216 +264,267 @@
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
 
   <!-- Order details modal -->
   @if (selectedOrder; as order) {
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4"
+      class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-[1px]"
       (click)="closeDetails()"
     >
-      <div
-        class="my-auto w-full max-w-3xl rounded-xl bg-white p-6 shadow-xl"
+      <section
+        class="my-auto flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="orderDetailsTitle"
         (click)="$event.stopPropagation()"
       >
         <!-- Modal heading -->
-        <div class="mb-6 flex items-start justify-between gap-4">
-          <div>
-            <h2 id="orderDetailsTitle" class="text-xl font-bold text-slate-800">Order Details</h2>
-
-            <p class="mt-1 text-sm text-slate-500">
+        <header class="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
+          <div class="min-w-0">
+            <h2 id="orderDetailsTitle" class="text-xl font-bold text-slate-900">Order Details</h2>
+            <p class="mt-1 text-sm font-medium text-[#0b4eb3]">
               {{ order.orderNumber }}
             </p>
           </div>
 
           <button
-            class="rounded-lg px-3 py-2 text-slate-500 hover:bg-slate-100"
+            class="rounded-lg px-3 py-2 text-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
             type="button"
             (click)="closeDetails()"
             aria-label="Close order details"
           >
             ✕
           </button>
-        </div>
+        </header>
 
-        <!-- Customer and order information -->
-        <div class="mb-6 grid grid-cols-1 gap-4 rounded-lg bg-slate-50 p-4 md:grid-cols-2">
-          <div>
-            <p class="text-xs uppercase text-slate-500">Customer</p>
+        <!-- Scrollable Modal Body -->
+        <div class="min-h-0 flex-1 overflow-y-auto p-6">
+          <!-- Customer and order information -->
+          <div
+            class="mb-6 grid grid-cols-1 gap-4 rounded-xl border border-slate-200/80 bg-slate-50 p-4 md:grid-cols-2"
+          >
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Customer</p>
 
-            <p class="mt-1 font-semibold text-slate-800">
-              {{ order.customerName }}
-            </p>
+              <p class="mt-1 font-semibold text-slate-800">
+                {{ order.customerName }}
+              </p>
 
-            <p class="text-sm text-slate-500">
-              {{ order.customerEmail }}
-            </p>
+              <p class="text-sm text-slate-500">
+                {{ order.customerEmail }}
+              </p>
 
-            <p class="mt-1 text-xs text-slate-500">Customer ID: {{ order.customerId }}</p>
-          </div>
+              <p class="mt-1 text-xs text-slate-500">Customer ID: {{ order.customerId }}</p>
+            </div>
 
-          <div>
-            <p class="text-xs uppercase text-slate-500">Order Date</p>
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Order Date</p>
 
-            <p class="mt-1 font-semibold text-slate-800">
-              {{ order.orderDate | date: 'dd MMMM yyyy, h:mm a' }}
-            </p>
-          </div>
+              <p class="mt-1 font-semibold text-slate-800">
+                {{ order.orderDate | date: 'dd MMMM yyyy, h:mm a' }}
+              </p>
+            </div>
 
-          <div>
-            <p class="text-xs uppercase text-slate-500">Order Status</p>
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wider text-slate-500">
+                Order Status
+              </p>
 
-            <span
-              class="mt-2 inline-block rounded-full px-3 py-1 text-xs font-medium"
-              [ngClass]="getStatusClass(order.status)"
-            >
-              {{ order.status }}
-            </span>
-          </div>
-
-          <div>
-            <p class="text-xs uppercase text-slate-500">Total Items</p>
-
-            <p class="mt-1 font-semibold text-slate-800">
-              {{ getTotalItems(order) }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Ordered products -->
-        <h3 class="mb-3 font-semibold text-slate-800">Ordered Products</h3>
-
-        <div class="table-container">
-          <table class="app-table">
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>SKU</th>
-                <th>Unit Price</th>
-                <th>Quantity</th>
-                <th>Subtotal</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              @for (item of order.items; track item.id) {
-                <tr>
-                  <td>{{ item.productName }}</td>
-                  <td>{{ item.sku }}</td>
-
-                  <td class="whitespace-nowrap">Rs. {{ item.unitPrice | number: '1.0-2' }}</td>
-
-                  <td>{{ item.quantity }}</td>
-
-                  <td class="whitespace-nowrap font-medium">
-                    Rs. {{ item.lineTotal | number: '1.0-2' }}
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="5" class="py-6 text-center text-slate-500">No order items found.</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Total -->
-        <div class="mt-5 flex justify-end">
-          <div class="w-full rounded-lg bg-slate-50 p-4 md:w-72">
-            <div class="flex items-center justify-between gap-4">
-              <span class="text-slate-500">Total Amount</span>
-
-              <span class="text-xl font-bold text-slate-800">
-                Rs. {{ getOrderTotal(order) | number: '1.0-2' }}
+              <span
+                class="mt-2 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
+                [ngClass]="getStatusClass(order.status)"
+              >
+                {{ order.status }}
               </span>
             </div>
+
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Items</p>
+
+              <p class="mt-1 font-semibold tabular-nums text-slate-800">
+                {{ getTotalItems(order) }}
+              </p>
+            </div>
           </div>
+
+          <!-- Ordered products -->
+          <h3 class="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-700">
+            Ordered Products
+          </h3>
+
+          <div class="table-container overflow-x-auto rounded-xl border border-slate-200">
+            <table class="app-table w-full min-w-[540px] border-collapse text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50">
+                <tr>
+                  <th
+                    scope="col"
+                    class="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+                  >
+                    Product
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+                  >
+                    SKU
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+                  >
+                    Unit Price
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+                  >
+                    Quantity
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-600"
+                  >
+                    Subtotal
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody class="divide-y divide-slate-100">
+                @for (item of order.items; track item.id) {
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium text-slate-800">{{ item.productName }}</td>
+                    <td class="whitespace-nowrap px-4 py-2.5 text-xs text-slate-500">
+                      {{ item.sku }}
+                    </td>
+
+                    <td class="whitespace-nowrap px-4 py-2.5 tabular-nums text-slate-700">
+                      Rs. {{ item.unitPrice | number: '1.0-2' }}
+                    </td>
+
+                    <td class="whitespace-nowrap px-4 py-2.5 tabular-nums text-slate-700">
+                      {{ item.quantity }}
+                    </td>
+
+                    <td
+                      class="whitespace-nowrap px-4 py-2.5 text-right font-semibold tabular-nums text-slate-800"
+                    >
+                      Rs. {{ item.lineTotal | number: '1.0-2' }}
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5" class="py-6 text-center text-slate-500">
+                      No order items found.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Total -->
+          <div class="mt-5 flex justify-end">
+            <div class="w-full rounded-xl border border-slate-200/80 bg-slate-50 p-4 md:w-72">
+              <div class="flex items-center justify-between gap-4">
+                <span class="text-sm font-medium text-slate-600">Total Amount</span>
+
+                <span class="text-xl font-bold tabular-nums text-slate-900">
+                  Rs. {{ getOrderTotal(order) | number: '1.0-2' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Update Order Status -->
+          <div class="mt-6 border-t border-slate-200 pt-5">
+            <h3 class="mb-3 text-base font-semibold text-slate-900">Update Order Status</h3>
+
+            <label for="updateOrderStatus" class="mb-2 block text-sm font-medium text-slate-700">
+              Select Status
+            </label>
+
+            <select
+              id="updateOrderStatus"
+              name="updateOrderStatus"
+              class="form-input block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#0b4eb3]"
+              [ngModel]="order.status"
+              (ngModelChange)="updateOrderStatus(order, $event)"
+              [disabled]="updatingOrderId === order.id || loading"
+            >
+              @for (status of orderStatuses; track status) {
+                <option [value]="status">
+                  {{ status }}
+                </option>
+              }
+            </select>
+
+            <p class="mt-2 text-sm text-slate-500">Current status: {{ order.status }}</p>
+          </div>
+
+          <!-- Status messages -->
+          @if (order.status === 'Pending') {
+            <div
+              class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
+            >
+              This order has been placed and is awaiting confirmation.
+            </div>
+          }
+
+          @if (order.status === 'Confirmed') {
+            <div
+              class="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800"
+            >
+              This order has been confirmed and is awaiting processing.
+            </div>
+          }
+
+          @if (order.status === 'Processing') {
+            <div
+              class="mt-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-800"
+            >
+              This order is being processed and prepared for shipment.
+            </div>
+          }
+
+          @if (order.status === 'Shipped') {
+            <div
+              class="mt-3 rounded-xl border border-purple-200 bg-purple-50 p-3 text-sm text-purple-800"
+            >
+              This order has been shipped. Check the shipment tracking details for delivery
+              progress.
+            </div>
+          }
+
+          @if (order.status === 'Completed') {
+            <div
+              class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
+            >
+              This order has been completed successfully.
+            </div>
+          }
+
+          @if (order.status === 'Cancelled') {
+            <div
+              class="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
+            >
+              This order has been cancelled. Check the inventory records if you need to verify stock
+              restoration.
+            </div>
+          }
         </div>
 
-        <!-- Update order status -->
-
-        <!-- Update Order Status -->
-
-        <!-- Update Order Status -->
-        <div class="mt-6 border-t border-gray-200 pt-5">
-          <h3 class="mb-3 text-lg font-semibold text-gray-900">Update Order Status</h3>
-
-          <label for="updateOrderStatus" class="mb-2 block text-sm font-medium text-gray-700">
-            Select Status
-          </label>
-
-          <select
-            id="updateOrderStatus"
-            name="updateOrderStatus"
-            class="form-input block w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900"
-            [ngModel]="order.status"
-            (ngModelChange)="updateOrderStatus(order, $event)"
-            [disabled]="updatingOrderId === order.id || loading"
-          >
-            @for (status of orderStatuses; track status) {
-              <option [value]="status">
-                {{ status }}
-              </option>
-            }
-          </select>
-
-          <p class="mt-2 text-sm text-gray-500">Current status: {{ order.status }}</p>
-        </div>
-
-        <!-- Status messages -->
-        @if (order.status === 'Pending') {
-          <div
-            class="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
-          >
-            This order has been placed and is awaiting confirmation.
-          </div>
-        }
-
-        @if (order.status === 'Confirmed') {
-          <div class="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
-            This order has been confirmed and is awaiting processing.
-          </div>
-        }
-
-        @if (order.status === 'Processing') {
-          <div
-            class="mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-800"
-          >
-            This order is being processed and prepared for shipment.
-          </div>
-        }
-
-        @if (order.status === 'Shipped') {
-          <div
-            class="mt-3 rounded-lg border border-purple-200 bg-purple-50 p-3 text-sm text-purple-800"
-          >
-            This order has been shipped. Check the shipment tracking details for delivery progress.
-          </div>
-        }
-
-        @if (order.status === 'Completed') {
-          <div
-            class="mt-3 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800"
-          >
-            This order has been completed successfully.
-          </div>
-        }
-
-        @if (order.status === 'Cancelled') {
-          <div class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-            This order has been cancelled. Check the inventory records if you need to verify stock
-            restoration.
-          </div>
-        }
         <!-- Modal actions -->
-        <div class="mt-6 flex justify-end">
-          <button class="btn-secondary" type="button" (click)="closeDetails()">Close</button>
-        </div>
-      </div>
+        <footer class="flex justify-end border-t border-slate-200 bg-white px-6 py-4">
+          <button
+            class="btn-secondary rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            type="button"
+            (click)="closeDetails()"
+          >
+            Close
+          </button>
+        </footer>
+      </section>
     </div>
   }
 </div>

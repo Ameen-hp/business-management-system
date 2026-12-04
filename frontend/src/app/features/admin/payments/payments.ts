@@ -1,54 +1,92 @@
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  inject,
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
 
 import { ApiService } from '../../../core/guards/interceptors/services/api.service';
+
 import { Payment, PaymentStatus } from '../../../shared/models/Payments.model';
+
 @Component({
   selector: 'app-payments',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './payments.html',
   styleUrl: './payments.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentsComponent implements OnInit {
   private readonly api = inject(ApiService);
 
+  private readonly cdr = inject(ChangeDetectorRef);
+
   payments: Payment[] = [];
 
   searchTerm = '';
+
   statusFilter: 'All' | PaymentStatus = 'All';
 
   loading = false;
+
   error = '';
 
+  // Initialize component.
   ngOnInit(): void {
     this.loadPayments();
   }
 
-  // Load payments using ApiService
+  // Load payments using ApiService.
   loadPayments(): void {
+    if (this.loading) {
+      return;
+    }
+
     this.loading = true;
     this.error = '';
 
-    this.api.getAllPayments().subscribe({
-      next: (payments: Payment[]) => {
-        this.payments = payments;
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error('Unable to load payments:', err);
+    this.cdr.markForCheck();
 
-        this.error =
-          err?.error?.message ??
-          'Unable to load payments. Please check the backend API and your access permissions.';
+    this.api
+      .getAllPayments()
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (payments: Payment[]) => {
+          this.payments = payments ?? [];
 
-        this.loading = false;
-      },
-    });
+          console.log('Loaded payments:', this.payments);
+
+          this.cdr.markForCheck();
+        },
+
+        error: (err: unknown) => {
+          console.error('Unable to load payments:', err);
+
+          const error = err as {
+            error?: { message?: string };
+          };
+
+          this.error =
+            error.error?.message ??
+            'Unable to load payments. Please check the backend API and your access permissions.';
+
+          this.cdr.markForCheck();
+        },
+      });
   }
 
-  // Search and filter payments
+  // Search and filter payments.
   get filteredPayments(): Payment[] {
     const term = this.searchTerm.trim().toLowerCase();
 
@@ -66,7 +104,7 @@ export class PaymentsComponent implements OnInit {
     });
   }
 
-  // Total amount successfully paid in GBP
+  // Total amount successfully paid in GBP.
   get totalPaidAmount(): number {
     return this.payments
       .filter(
@@ -75,24 +113,29 @@ export class PaymentsComponent implements OnInit {
       .reduce((total, payment) => total + payment.amount, 0);
   }
 
+  // Pending payment count.
   get pendingPaymentsCount(): number {
     return this.payments.filter((payment) => payment.paymentStatus === 'PENDING').length;
   }
 
+  // Successful payment count.
   get paidPaymentsCount(): number {
     return this.payments.filter((payment) => payment.paymentStatus === 'PAID').length;
   }
 
+  // Failed and cancelled payment count.
   get failedPaymentsCount(): number {
     return this.payments.filter(
       (payment) => payment.paymentStatus === 'FAILED' || payment.paymentStatus === 'CANCELLED',
     ).length;
   }
 
+  // Refunded payment count.
   get refundedPaymentsCount(): number {
     return this.payments.filter((payment) => payment.paymentStatus === 'REFUNDED').length;
   }
 
+  // Payment status styling.
   getStatusClass(status: PaymentStatus): string {
     switch (status) {
       case 'PENDING':

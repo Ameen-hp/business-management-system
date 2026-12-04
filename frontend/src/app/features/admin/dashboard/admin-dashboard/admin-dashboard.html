@@ -1,6 +1,5 @@
-
 <div class="min-h-full space-y-6 bg-slate-50/70 p-1 sm:p-2">
-  <!-- Welcome header -->
+  <!-- Welcome Header -->
   <section
     class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 p-6 text-white shadow-lg sm:p-8"
   >
@@ -20,9 +19,7 @@
           BUSINESS OVERVIEW
         </div>
 
-        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
-          Welcome to your Dashboard
-        </h1>
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Welcome to your Dashboard</h1>
 
         <p class="mt-2 max-w-xl text-sm leading-6 text-blue-100/80 sm:text-base">
           Monitor your business performance, manage orders and keep track of your inventory in one
@@ -54,7 +51,7 @@
     </div>
   </section>
 
-  <!-- Loading state -->
+  <!-- Initial Loading State -->
   @if (isLoading && !dashboardData) {
     <section
       class="flex items-center justify-center gap-3 rounded-2xl border border-blue-100 bg-white p-10 shadow-sm"
@@ -62,13 +59,11 @@
       <div
         class="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"
       ></div>
-      <p class="text-sm font-medium text-slate-600">
-        Loading dashboard data...
-      </p>
+      <p class="text-sm font-medium text-slate-600">Loading dashboard data...</p>
     </section>
   }
 
-  <!-- Error state -->
+  <!-- Error State -->
   @if (errorMessage) {
     <section
       class="flex flex-col justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 sm:flex-row sm:items-center"
@@ -76,9 +71,7 @@
       <div class="flex items-start gap-3">
         <span class="text-xl">⚠️</span>
         <div>
-          <h3 class="text-sm font-semibold text-red-800">
-            Unable to load dashboard
-          </h3>
+          <h3 class="text-sm font-semibold text-red-800">Unable to load dashboard</h3>
           <p class="mt-1 text-sm text-red-700">
             {{ errorMessage }}
           </p>
@@ -96,24 +89,20 @@
     </section>
   }
 
-  <!-- Dashboard content -->
+  <!-- Dashboard Content -->
   @if (dashboardData) {
-    <!-- KPI cards -->
+    <!-- KPI Cards -->
     <section>
       <div class="mb-4 flex items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">
-            Business Overview
-          </h2>
-          <p class="mt-1 text-sm text-slate-500">
-            Your key business metrics at a glance.
-          </p>
+          <h2 class="text-lg font-bold text-slate-900">Business Overview</h2>
+          <p class="mt-1 text-sm text-slate-500">Your key business metrics at a glance.</p>
         </div>
 
         <span
           class="hidden rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 sm:inline-block"
         >
-          Live database data
+          Database data
         </span>
       </div>
 
@@ -163,19 +152,17 @@
       </div>
     </section>
 
-    <!-- Chart and order summary -->
+    <!-- Sales Chart and Order Summary -->
     <section class="grid grid-cols-1 gap-5 xl:grid-cols-3">
-      <!-- Monthly performance chart -->
+      <!-- Monthly Performance Chart -->
       <article
         class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 xl:col-span-2"
       >
         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">
-              Sales Performance
-            </h2>
+            <h2 class="text-lg font-bold text-slate-900">Sales Performance</h2>
             <p class="mt-1 text-sm text-slate-500">
-              Monthly sales revenue and order activity
+              Monthly revenue and order activity from your database
             </p>
           </div>
 
@@ -207,13 +194,13 @@
                 >
                   <div
                     class="w-2/5 max-w-5 rounded-t-md bg-blue-600 transition-all duration-300 hover:bg-blue-700 sm:max-w-7"
-                    [style.height.%]="(item.sales / maxSales) * 100"
+                    [style.height.%]="maxSales > 0 ? (item.sales / maxSales) * 100 : 0"
                     [title]="'Sales: PKR ' + item.sales"
                   ></div>
 
                   <div
                     class="w-2/5 max-w-5 rounded-t-md bg-cyan-300 transition-all duration-300 hover:bg-cyan-400 sm:max-w-7"
-                    [style.height.%]="(item.orders / maxOrders) * 100"
+                    [style.height.%]="maxOrders > 0 ? (item.orders / maxOrders) * 100 : 0"
                     [title]="'Orders: ' + item.orders"
                   ></div>
                 </div>
@@ -226,9 +213,7 @@
           </div>
         } @else {
           <div class="flex h-52 items-center justify-center">
-            <p class="text-sm text-slate-500">
-              No monthly sales data available.
-            </p>
+            <p class="text-sm text-slate-500">No monthly performance records are available.</p>
           </div>
         }
 
@@ -237,15 +222,11 @@
         </p>
       </article>
 
-      <!-- Order status summary -->
+      <!-- Order Status Summary -->
       <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">
-            Order Summary
-          </h2>
-          <p class="mt-1 text-sm text-slate-500">
-            Status breakdown of the latest five orders
-          </p>
+          <h2 class="text-lg font-bold text-slate-900">Order Summary</h2>
+          <p class="mt-1 text-sm text-slate-500">Status breakdown of recently retrieved orders</p>
         </div>
 
         <div class="mt-6 space-y-5">
@@ -264,7 +245,9 @@
             <div class="h-2 overflow-hidden rounded-full bg-slate-100">
               <div
                 class="h-full rounded-full bg-emerald-500"
-                [style.width.%]="recentOrders.length ? (completedOrders / recentOrders.length) * 100 : 0"
+                [style.width.%]="
+                  recentOrders.length ? (completedOrders / recentOrders.length) * 100 : 0
+                "
               ></div>
             </div>
           </div>
@@ -284,7 +267,9 @@
             <div class="h-2 overflow-hidden rounded-full bg-slate-100">
               <div
                 class="h-full rounded-full bg-blue-500"
-                [style.width.%]="recentOrders.length ? (processingOrders / recentOrders.length) * 100 : 0"
+                [style.width.%]="
+                  recentOrders.length ? (processingOrders / recentOrders.length) * 100 : 0
+                "
               ></div>
             </div>
           </div>
@@ -304,7 +289,9 @@
             <div class="h-2 overflow-hidden rounded-full bg-slate-100">
               <div
                 class="h-full rounded-full bg-amber-500"
-                [style.width.%]="recentOrders.length ? (pendingOrders / recentOrders.length) * 100 : 0"
+                [style.width.%]="
+                  recentOrders.length ? (pendingOrders / recentOrders.length) * 100 : 0
+                "
               ></div>
             </div>
           </div>
@@ -324,7 +311,9 @@
             <div class="h-2 overflow-hidden rounded-full bg-slate-100">
               <div
                 class="h-full rounded-full bg-red-500"
-                [style.width.%]="recentOrders.length ? (cancelledOrders / recentOrders.length) * 100 : 0"
+                [style.width.%]="
+                  recentOrders.length ? (cancelledOrders / recentOrders.length) * 100 : 0
+                "
               ></div>
             </div>
           </div>
@@ -340,20 +329,16 @@
       </article>
     </section>
 
-    <!-- Recent orders and inventory alerts -->
+    <!-- Recent Orders and Inventory Alerts -->
     <section class="grid grid-cols-1 gap-5 2xl:grid-cols-3">
-      <!-- Recent orders table -->
+      <!-- Recent Orders Table -->
       <article
         class="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 2xl:col-span-2"
       >
         <div class="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">
-              Recent Orders
-            </h2>
-            <p class="mt-1 text-sm text-slate-500">
-              Latest customer transactions
-            </p>
+            <h2 class="text-lg font-bold text-slate-900">Recent Orders</h2>
+            <p class="mt-1 text-sm text-slate-500">Latest customer transactions</p>
           </div>
 
           <a
@@ -414,7 +399,7 @@
               } @empty {
                 <tr>
                   <td colspan="5" class="py-8 text-center text-sm text-slate-500">
-                    No recent orders available.
+                    No recent orders found in the database.
                   </td>
                 </tr>
               }
@@ -423,16 +408,12 @@
         </div>
       </article>
 
-      <!-- Low stock alerts -->
+      <!-- Inventory Alerts -->
       <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">
-              Inventory Alerts
-            </h2>
-            <p class="mt-1 text-sm text-slate-500">
-              Products that need attention
-            </p>
+            <h2 class="text-lg font-bold text-slate-900">Inventory Alerts</h2>
+            <p class="mt-1 text-sm text-slate-500">Products that need attention</p>
           </div>
 
           <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-xl">
@@ -459,9 +440,7 @@
               </div>
 
               <div class="text-right">
-                <p class="text-sm font-bold text-slate-800">
-                  {{ item.stock }} left
-                </p>
+                <p class="text-sm font-bold text-slate-800">{{ item.stock }} left</p>
                 <span
                   class="mt-1 inline-block rounded-md px-2 py-1 text-[10px] font-semibold"
                   [ngClass]="alertClass(item.level)"
@@ -472,7 +451,7 @@
             </div>
           } @empty {
             <p class="py-6 text-center text-sm text-slate-500">
-              No inventory alerts.
+              No low-stock products require attention.
             </p>
           }
         </div>
@@ -487,52 +466,158 @@
       </article>
     </section>
 
-    <!-- Quick actions -->
+    <!-- Quick Actions -->
     <section class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
-      <div class="mb-5">
-        <h2 class="text-lg font-bold text-slate-900">
-          Quick Actions
-        </h2>
-        <p class="mt-1 text-sm text-slate-500">
-          Jump directly to common tasks.
-        </p>
+      <div class="mb-5 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold tracking-tight text-slate-900">Quick Actions</h2>
+          <p class="mt-0.5 text-sm text-slate-500">Jump directly to common management tasks.</p>
+        </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        <a routerLink="/admin/products" class="quick-action">
-          <span class="text-2xl">📦</span>
-          <span class="mt-2 text-sm font-semibold">Products</span>
-          <span class="mt-1 text-xs text-slate-400">Manage items</span>
+      <div class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
+        <!-- Customers -->
+        <a
+          [routerLink]="['/admin/customers']"
+          class="group flex flex-col items-start rounded-xl border border-slate-200/70 bg-slate-50/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/40 hover:shadow-md"
+        >
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100/80 text-xl transition-transform duration-200 group-hover:scale-110"
+          >
+            👥
+          </div>
+          <span class="mt-3 text-sm font-semibold text-slate-800 group-hover:text-blue-700"
+            >Customers</span
+          >
+          <span class="mt-0.5 text-xs text-slate-500">Manage accounts</span>
         </a>
 
-        <a routerLink="/admin/customers" class="quick-action">
-          <span class="text-2xl">👥</span>
-          <span class="mt-2 text-sm font-semibold">Customers</span>
-          <span class="mt-1 text-xs text-slate-400">Manage accounts</span>
+        <!-- Categories -->
+        <a
+          [routerLink]="['/admin/categories']"
+          class="group flex flex-col items-start rounded-xl border border-slate-200/70 bg-slate-50/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50/40 hover:shadow-md"
+        >
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-100/80 text-xl transition-transform duration-200 group-hover:scale-110"
+          >
+            📂
+          </div>
+          <span class="mt-3 text-sm font-semibold text-slate-800 group-hover:text-indigo-700"
+            >Categories</span
+          >
+          <span class="mt-0.5 text-xs text-slate-500">Manage categories</span>
         </a>
 
-        <a routerLink="/admin/orders" class="quick-action">
-          <span class="text-2xl">🛒</span>
-          <span class="mt-2 text-sm font-semibold">Orders</span>
-          <span class="mt-1 text-xs text-slate-400">View purchases</span>
+        <!-- Products -->
+        <a
+          [routerLink]="['/admin/products']"
+          class="group flex flex-col items-start rounded-xl border border-slate-200/70 bg-slate-50/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-300 hover:bg-violet-50/40 hover:shadow-md"
+        >
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-100/80 text-xl transition-transform duration-200 group-hover:scale-110"
+          >
+            📦
+          </div>
+          <span class="mt-3 text-sm font-semibold text-slate-800 group-hover:text-violet-700"
+            >Products</span
+          >
+          <span class="mt-0.5 text-xs text-slate-500">Manage items</span>
         </a>
 
-        <a routerLink="/admin/invoices" class="quick-action">
-          <span class="text-2xl">🧾</span>
-          <span class="mt-2 text-sm font-semibold">Invoices</span>
-          <span class="mt-1 text-xs text-slate-400">Manage billing</span>
+        <!-- Suppliers -->
+        <a
+          [routerLink]="['/admin/suppliers']"
+          class="group flex flex-col items-start rounded-xl border border-slate-200/70 bg-slate-50/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-50/40 hover:shadow-md"
+        >
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100/80 text-xl transition-transform duration-200 group-hover:scale-110"
+          >
+            🏭
+          </div>
+          <span class="mt-3 text-sm font-semibold text-slate-800 group-hover:text-amber-700"
+            >Suppliers</span
+          >
+          <span class="mt-0.5 text-xs text-slate-500">Manage suppliers</span>
         </a>
 
-        <a routerLink="/admin/payments" class="quick-action">
-          <span class="text-2xl">💳</span>
-          <span class="mt-2 text-sm font-semibold">Payments</span>
-          <span class="mt-1 text-xs text-slate-400">Record payments</span>
+        <!-- Supplies -->
+        <a
+          [routerLink]="['/admin/supplies']"
+          class="group flex flex-col items-start rounded-xl border border-slate-200/70 bg-slate-50/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:bg-orange-50/40 hover:shadow-md"
+        >
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100/80 text-xl transition-transform duration-200 group-hover:scale-110"
+          >
+            🚛
+          </div>
+          <span class="mt-3 text-sm font-semibold text-slate-800 group-hover:text-orange-700"
+            >Supplies</span
+          >
+          <span class="mt-0.5 text-xs text-slate-500">Stock receiving</span>
         </a>
 
-        <a routerLink="/admin/shipments" class="quick-action">
-          <span class="text-2xl">🚚</span>
-          <span class="mt-2 text-sm font-semibold">Shipments</span>
-          <span class="mt-1 text-xs text-slate-400">Track deliveries</span>
+        <!-- Orders -->
+        <a
+          [routerLink]="['/admin/orders']"
+          class="group flex flex-col items-start rounded-xl border border-slate-200/70 bg-slate-50/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50/40 hover:shadow-md"
+        >
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100/80 text-xl transition-transform duration-200 group-hover:scale-110"
+          >
+            🛒
+          </div>
+          <span class="mt-3 text-sm font-semibold text-slate-800 group-hover:text-emerald-700"
+            >Orders</span
+          >
+          <span class="mt-0.5 text-xs text-slate-500">View purchases</span>
+        </a>
+
+        <!-- Invoices -->
+        <a
+          [routerLink]="['/admin/invoices']"
+          class="group flex flex-col items-start rounded-xl border border-slate-200/70 bg-slate-50/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-300 hover:bg-cyan-50/40 hover:shadow-md"
+        >
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-100/80 text-xl transition-transform duration-200 group-hover:scale-110"
+          >
+            🧾
+          </div>
+          <span class="mt-3 text-sm font-semibold text-slate-800 group-hover:text-cyan-700"
+            >Invoices</span
+          >
+          <span class="mt-0.5 text-xs text-slate-500">Manage billing</span>
+        </a>
+
+        <!-- Payments -->
+        <a
+          [routerLink]="['/admin/payments']"
+          class="group flex flex-col items-start rounded-xl border border-slate-200/70 bg-slate-50/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-300 hover:bg-teal-50/40 hover:shadow-md"
+        >
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-100/80 text-xl transition-transform duration-200 group-hover:scale-110"
+          >
+            💳
+          </div>
+          <span class="mt-3 text-sm font-semibold text-slate-800 group-hover:text-teal-700"
+            >Payments</span
+          >
+          <span class="mt-0.5 text-xs text-slate-500">Record payments</span>
+        </a>
+
+        <!-- Shipments -->
+        <a
+          [routerLink]="['/admin/shipments']"
+          class="group flex flex-col items-start rounded-xl border border-slate-200/70 bg-slate-50/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:bg-sky-50/40 hover:shadow-md"
+        >
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-100/80 text-xl transition-transform duration-200 group-hover:scale-110"
+          >
+            🚚
+          </div>
+          <span class="mt-3 text-sm font-semibold text-slate-800 group-hover:text-sky-700"
+            >Shipments</span
+          >
+          <span class="mt-0.5 text-xs text-slate-500">Track deliveries</span>
         </a>
       </div>
     </section>

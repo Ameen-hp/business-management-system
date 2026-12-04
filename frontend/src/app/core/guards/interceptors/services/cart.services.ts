@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 export interface CartItem {
   productId: number;
   name: string;
-  sku: string;
+  legalId: string;
   price: number;
   quantity: number;
   availableStock: number;

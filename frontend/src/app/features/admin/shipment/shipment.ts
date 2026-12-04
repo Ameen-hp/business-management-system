@@ -1,8 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  NgZone,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-
+import { finalize } from 'rxjs';
+import { ApiService } from '../../../core/guards/interceptors/services/api.service';
 import {
   Shipment,
   ShipmentStatus,
@@ -10,34 +17,66 @@ import {
   CreateShipmentRequest,
   UpdateShipmentStatusRequest,
 } from '../../../shared/models/shipment.model';
-
+import { CustomerResponse } from '../../../shared/models/customer.model';
 @Component({
   selector: 'app-shipments',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './shipment.html',
   styleUrl: './shipment.css',
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class ShipmentsComponent implements OnInit {
-  private readonly apiUrl = 'http://localhost:8081/api/v1/shipments';
+  private readonly apiUrl = 'http://localhost:8082/api/v1/shipments';
+
+  constructor(
+    private readonly http: HttpClient,
+    private readonly cdr: ChangeDetectorRef,
+    private readonly ngZone: NgZone,
+    private api: ApiService,
+  ) {}
+
+  // ==============================
+  // DATA
+  // ==============================
 
   shipments: Shipment[] = [];
   availableOrders: EligibleShipmentOrder[] = [];
+  currentCustomer: CustomerResponse | null = null;
+  // ==============================
+  // LOADING STATES
+  // ==============================
 
   loading = false;
   loadingOrders = false;
   saving = false;
+  loadingCustomer = false;
+  // ==============================
+  // MESSAGES
+  // ==============================
 
   errorMessage = '';
   successMessage = '';
 
+  // ==============================
+  // SEARCH AND FILTERS
+  // ==============================
+
   searchTerm = '';
   selectedStatus = 'All';
+
+  // ==============================
+  // MODALS
+  // ==============================
 
   showCreateForm = false;
   showDetailsModal = false;
 
   selectedShipment: Shipment | null = null;
+
+  // ==============================
+  // SHIPMENT STATUSES
+  // ==============================
 
   readonly shipmentStatuses: ShipmentStatus[] = [
     'Preparing',
@@ -50,16 +89,17 @@ export class ShipmentsComponent implements OnInit {
     'Returned',
   ];
 
-  newShipment: CreateShipmentRequest = this.emptyShipmentForm();
+  // ==============================
+  // CREATE SHIPMENT FORM
+  // ==============================
 
-  constructor(private readonly http: HttpClient) {}
+  newShipment: CreateShipmentRequest = this.emptyShipmentForm();
 
   ngOnInit(): void {
     this.loadShipments();
     this.loadEligibleOrders();
   }
 
-  // Create a fresh shipment form.
   private emptyShipmentForm(): CreateShipmentRequest {
     return {
       orderId: 0,
@@ -74,41 +114,165 @@ export class ShipmentsComponent implements OnInit {
     };
   }
 
-  // Load saved shipments from the backend.
+  // ==============================
+  // LOAD SHIPMENTS
+  // ==============================
+
   loadShipments(): void {
+    if (this.loading) {
+      return;
+    }
+
     this.loading = true;
     this.errorMessage = '';
 
-    this.http.get<Shipment[]>(this.apiUrl).subscribe({
-      next: (data) => {
-        this.shipments = data ?? [];
-        this.loading = false;
-      },
-      error: (error: HttpErrorResponse) => {
-        this.loading = false;
-        this.errorMessage = this.getErrorMessage(error, 'Unable to load shipments.');
-      },
-    });
+    this.cdr.detectChanges();
+
+    console.log('Requesting shipments:', this.apiUrl);
+
+    this.http
+      .get<Shipment[]>(this.apiUrl)
+      .pipe(
+        finalize(() => {
+          this.ngZone.run(() => {
+            this.loading = false;
+            this.cdr.detectChanges();
+          });
+        }),
+      )
+      .subscribe({
+        next: (data) => {
+          this.ngZone.run(() => {
+            console.log('API response:', data);
+
+            this.shipments = Array.isArray(data) ? [...data] : [];
+
+            console.log('Shipment array:', this.shipments);
+            console.log('Shipment count:', this.shipments.length);
+
+            this.cdr.detectChanges();
+          });
+        },
+
+        error: (error: HttpErrorResponse) => {
+          this.ngZone.run(() => {
+            this.shipments = [];
+
+            this.errorMessage = this.getErrorMessage(error, 'Unable to load shipments.');
+
+            console.error('Shipment API error:', error);
+
+            this.cdr.detectChanges();
+          });
+        },
+      });
   }
 
-  // Load orders eligible for shipment creation.
+  getCustomerData(customerId: number | null | undefined): void {
+    // Clear previous customer information
+    this.currentCustomer = null;
+    this.loadingCustomer = false;
+
+    if (customerId == null || customerId <= 0) {
+      return;
+    }
+
+    this.loadingCustomer = true;
+
+    console.log('Fetching customer ID:', customerId);
+
+    this.api
+      .getCustomerById(customerId)
+      .pipe(
+        finalize(() => {
+          this.loadingCustomer = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (customer) => {
+          this.currentCustomer = customer;
+
+          console.log('Customer information loaded:', customer);
+
+          this.cdr.markForCheck();
+        },
+
+        error: (error: HttpErrorResponse) => {
+          this.currentCustomer = null;
+
+          console.error('Error fetching customer information:', error);
+
+          this.errorMessage = this.getErrorMessage(error, 'Unable to load customer information.');
+
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
+  onOrderChange(orderId: number): void {
+    this.newShipment.orderId = Number(orderId) || 0;
+
+    this.currentCustomer = null;
+
+    // Fetch customer using the selected order's customer ID
+    const selectedOrder = this.selectedOrder;
+
+    if (selectedOrder) {
+      this.getCustomerData(selectedOrder.customerId);
+    }
+  }
+  // ==============================
+  // LOAD ELIGIBLE ORDERS
+  // ==============================
+
   loadEligibleOrders(): void {
+    if (this.loadingOrders) {
+      return;
+    }
+
     this.loadingOrders = true;
 
-    this.http.get<EligibleShipmentOrder[]>(`${this.apiUrl}/eligible-orders`).subscribe({
-      next: (data) => {
-        this.availableOrders = data ?? [];
-        this.loadingOrders = false;
-      },
-      error: (error: HttpErrorResponse) => {
-        this.availableOrders = [];
-        this.loadingOrders = false;
-        this.errorMessage = this.getErrorMessage(error, 'Unable to load eligible orders.');
-      },
-    });
+    this.cdr.markForCheck();
+
+    console.log('Loading eligible orders...');
+
+    this.http
+      .get<EligibleShipmentOrder[]>(`${this.apiUrl}/eligible-orders`)
+      .pipe(
+        finalize(() => {
+          this.loadingOrders = false;
+          this.cdr.markForCheck();
+
+          console.log('Eligible orders loading completed.');
+        }),
+      )
+      .subscribe({
+        next: (data) => {
+          this.availableOrders = Array.isArray(data) ? data : [];
+
+          console.log('Loaded eligible orders:', this.availableOrders);
+          console.log('Total eligible orders:', this.availableOrders.length);
+
+          this.cdr.markForCheck();
+        },
+
+        error: (error: HttpErrorResponse) => {
+          this.availableOrders = [];
+
+          this.errorMessage = this.getErrorMessage(error, 'Unable to load eligible orders.');
+
+          console.error('Failed to load eligible orders:', error);
+
+          this.cdr.markForCheck();
+        },
+      });
   }
 
-  // Dashboard summary counts.
+  // ==============================
+  // DASHBOARD COUNTS
+  // ==============================
+
   get totalShipments(): number {
     return this.shipments.length;
   }
@@ -129,7 +293,10 @@ export class ShipmentsComponent implements OnInit {
     ).length;
   }
 
-  // Search and filter shipment records.
+  // ==============================
+  // SEARCH AND FILTER SHIPMENTS
+  // ==============================
+
   get filteredShipments(): Shipment[] {
     const term = this.searchTerm.trim().toLowerCase();
 
@@ -149,14 +316,21 @@ export class ShipmentsComponent implements OnInit {
     });
   }
 
-  // Open the create shipment modal.
+  // ==============================
+  // CREATE SHIPMENT MODAL
+  // ==============================
+
   openCreateForm(): void {
     this.newShipment = this.emptyShipmentForm();
+
     this.errorMessage = '';
     this.successMessage = '';
+
     this.showCreateForm = true;
 
     this.loadEligibleOrders();
+
+    this.cdr.markForCheck();
   }
 
   closeCreateForm(): void {
@@ -165,9 +339,22 @@ export class ShipmentsComponent implements OnInit {
     }
 
     this.showCreateForm = false;
+
+    this.cdr.markForCheck();
   }
 
-  // Create and save a shipment in the database.
+  // ==============================
+  // SELECTED ORDER
+  // ==============================
+
+  get selectedOrder(): EligibleShipmentOrder | undefined {
+    return this.availableOrders.find((order) => order.id === Number(this.newShipment.orderId));
+  }
+
+  // ==============================
+  // CREATE SHIPMENT
+  // ==============================
+
   createShipment(): void {
     if (this.saving) {
       return;
@@ -176,73 +363,136 @@ export class ShipmentsComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
+    // Validate order selection
     if (!this.newShipment.orderId) {
       this.errorMessage = 'Please select an eligible order.';
+      this.cdr.markForCheck();
       return;
     }
 
+    const selectedOrder = this.selectedOrder;
+
+    if (!selectedOrder) {
+      this.errorMessage = 'Selected order could not be found. Please select again.';
+
+      this.cdr.markForCheck();
+      return;
+    }
+
+    // Validate customer ID
+    if (selectedOrder.customerId == null) {
+      this.errorMessage = 'Customer ID is missing for the selected order.';
+
+      this.cdr.markForCheck();
+      return;
+    }
+
+    // Validate delivery address
     if (!this.newShipment.deliveryAddress.trim()) {
       this.errorMessage = 'Delivery address is required.';
+      this.cdr.markForCheck();
       return;
     }
 
+    // Validate courier
     if (!this.newShipment.courier.trim()) {
       this.errorMessage = 'Courier name is required.';
+      this.cdr.markForCheck();
       return;
     }
 
+    // Validate dates
     if (!this.newShipment.shipmentDate || !this.newShipment.expectedDelivery) {
       this.errorMessage = 'Please provide both shipment and expected delivery dates.';
+
+      this.cdr.markForCheck();
       return;
     }
 
     if (this.newShipment.expectedDelivery < this.newShipment.shipmentDate) {
       this.errorMessage = 'Expected delivery cannot be before the shipment date.';
+
+      this.cdr.markForCheck();
       return;
     }
 
+    // Validate package count
     if (
       !Number.isInteger(Number(this.newShipment.packageCount)) ||
-      this.newShipment.packageCount < 1
+      Number(this.newShipment.packageCount) < 1
     ) {
       this.errorMessage = 'Package count must be at least 1.';
+
+      this.cdr.markForCheck();
       return;
     }
 
-    if (!Number.isFinite(Number(this.newShipment.weight)) || this.newShipment.weight <= 0) {
+    // Validate weight
+    if (!Number.isFinite(Number(this.newShipment.weight)) || Number(this.newShipment.weight) <= 0) {
       this.errorMessage = 'Weight must be greater than zero.';
+
+      this.cdr.markForCheck();
       return;
     }
 
+    // Prepare API payload
     const payload: CreateShipmentRequest = {
       ...this.newShipment,
       orderId: Number(this.newShipment.orderId),
       deliveryAddress: this.newShipment.deliveryAddress.trim(),
       courier: this.newShipment.courier.trim(),
       trackingNumber: (this.newShipment.trackingNumber ?? '').trim(),
+      packageCount: Number(this.newShipment.packageCount),
+      weight: Number(this.newShipment.weight),
       notes: (this.newShipment.notes ?? '').trim(),
     };
 
+    console.log('Selected order:', selectedOrder);
+    console.log('Customer ID:', selectedOrder.customerId);
+    console.log('Creating shipment payload:', payload);
+
     this.saving = true;
 
-    this.http.post<Shipment>(this.apiUrl, payload).subscribe({
-      next: () => {
-        this.saving = false;
-        this.showCreateForm = false;
-        this.successMessage = 'Shipment created successfully.';
-        this.newShipment = this.emptyShipmentForm();
+    this.cdr.markForCheck();
 
-        this.loadShipments();
-        this.loadEligibleOrders();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.saving = false;
-        this.errorMessage = this.getErrorMessage(error, 'Unable to create shipment.');
-      },
-    });
+    this.http
+      .post<Shipment>(this.apiUrl, payload)
+      .pipe(
+        finalize(() => {
+          this.saving = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (createdShipment) => {
+          console.log('Shipment created successfully:', createdShipment);
+
+          this.showCreateForm = false;
+
+          this.successMessage = 'Shipment created successfully.';
+
+          this.newShipment = this.emptyShipmentForm();
+
+          this.loadShipments();
+          this.loadEligibleOrders();
+
+          this.cdr.markForCheck();
+        },
+
+        error: (error: HttpErrorResponse) => {
+          this.errorMessage = this.getErrorMessage(error, 'Unable to create shipment.');
+
+          console.error('Failed to create shipment:', error);
+
+          this.cdr.markForCheck();
+        },
+      });
   }
 
-  // Update shipment status through the backend API.
+  // ==============================
+  // UPDATE SHIPMENT STATUS
+  // ==============================
+
   updateStatus(shipment: Shipment, status: ShipmentStatus): void {
     if (this.saving || shipment.status === status) {
       return;
@@ -251,51 +501,76 @@ export class ShipmentsComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
-    const payload: UpdateShipmentStatusRequest = { status };
+    const payload: UpdateShipmentStatusRequest = {
+      status,
+    };
 
     this.saving = true;
 
-    this.http.put<Shipment>(`${this.apiUrl}/${shipment.id}/status`, payload).subscribe({
-      next: (updatedShipment) => {
-        this.saving = false;
+    this.cdr.markForCheck();
 
-        // Update the details modal if this shipment is open.
-        if (this.selectedShipment?.id === shipment.id && updatedShipment) {
-          this.selectedShipment = updatedShipment;
-        }
-
-        this.successMessage = 'Shipment status updated successfully.';
-
-        this.loadShipments();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.saving = false;
-
-        this.errorMessage = this.getErrorMessage(error, 'Unable to update shipment status.');
-
-        // Reload the saved status if the update fails.
-        this.loadShipments();
-      },
+    console.log('Updating shipment status:', {
+      shipmentId: shipment.id,
+      status,
     });
+
+    this.http
+      .put<Shipment>(`${this.apiUrl}/${shipment.id}/status`, payload)
+      .pipe(
+        finalize(() => {
+          this.saving = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (updatedShipment) => {
+          console.log('Shipment status updated:', updatedShipment);
+
+          if (this.selectedShipment?.id === shipment.id && updatedShipment) {
+            this.selectedShipment = updatedShipment;
+          }
+
+          this.successMessage = 'Shipment status updated successfully.';
+
+          this.loadShipments();
+
+          this.cdr.markForCheck();
+        },
+
+        error: (error: HttpErrorResponse) => {
+          this.errorMessage = this.getErrorMessage(error, 'Unable to update shipment status.');
+
+          console.error('Failed to update shipment status:', error);
+
+          this.cdr.markForCheck();
+        },
+      });
   }
 
-  // Open the details modal.
+  // ==============================
+  // SHIPMENT DETAILS MODAL
+  // ==============================
+
   viewDetails(shipment: Shipment): void {
     this.selectedShipment = shipment;
+
     this.showDetailsModal = true;
+
+    this.cdr.markForCheck();
   }
 
   closeDetailsModal(): void {
     this.showDetailsModal = false;
+
     this.selectedShipment = null;
+
+    this.cdr.markForCheck();
   }
 
-  // Find the currently selected order.
-  get selectedOrder(): EligibleShipmentOrder | undefined {
-    return this.availableOrders.find((order) => order.id === Number(this.newShipment.orderId));
-  }
+  // ==============================
+  // SHIPMENT STATUS CSS
+  // ==============================
 
-  // Return the CSS class for each shipment status.
   getStatusClass(status: ShipmentStatus): string {
     const classes: Record<ShipmentStatus, string> = {
       Preparing: 'bg-yellow-100 text-yellow-800',
@@ -311,12 +586,18 @@ export class ShipmentsComponent implements OnInit {
     return classes[status] ?? 'bg-gray-100 text-gray-800';
   }
 
-  // Calculate the total quantity of all products in an order.
+  // ==============================
+  // TOTAL ORDER UNITS
+  // ==============================
+
   getTotalUnits(order: EligibleShipmentOrder): number {
     return (order.items ?? []).reduce((total, item) => total + Number(item.quantity || 0), 0);
   }
 
-  // Extract a useful error message from an HTTP response.
+  // ==============================
+  // ERROR HANDLING
+  // ==============================
+
   private getErrorMessage(error: HttpErrorResponse, fallback: string): string {
     if (typeof error.error === 'string' && error.error.trim()) {
       return error.error;
@@ -339,6 +620,18 @@ export class ShipmentsComponent implements OnInit {
       );
     }
 
+    if (error.status === 500) {
+      return (
+        'Internal server error. Please check the Spring Boot console ' +
+        'for the actual backend exception.'
+      );
+    }
+
     return fallback;
+  }
+
+  openDetailsModal(shipment: Shipment): void {
+    this.selectedShipment = shipment;
+    this.showDetailsModal = true;
   }
 }

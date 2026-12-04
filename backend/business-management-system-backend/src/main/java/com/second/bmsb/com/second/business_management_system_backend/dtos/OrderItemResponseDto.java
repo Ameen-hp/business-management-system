@@ -6,7 +6,7 @@ public record OrderItemResponseDto(
     Long id,
     Long productId,
     String productName,
-    String sku,
+    String legalId,
     Integer quantity,
     BigDecimal unitPrice,
     BigDecimal lineTotal

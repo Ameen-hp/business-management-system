@@ -192,6 +192,7 @@ public class InventoryService {
         stockMovementRepository.save(movement);
     }
 
+    // Map inventory entity to response DTO
     private InventoryResponseDto mapInventory(InventoryEntity inventory) {
 
         ProductEntity product = inventory.getProduct();
@@ -201,8 +202,15 @@ public class InventoryService {
         dto.setId(inventory.getId());
         dto.setProductId(product.getId());
         dto.setProductName(product.getName());
-        dto.setSku(product.getSku());
-        dto.setCategory(product.getCategory());
+        dto.setLegalId(product.getLegalId());
+
+        // Safely map category
+        if (product.getCategory() != null) {
+            dto.setCategory(product.getCategory().getName());
+        } else {
+            dto.setCategory(null);
+        }
+
         dto.setSellingPrice(product.getPrice());
         dto.setProductStatus(product.getStatus());
 
@@ -235,6 +243,7 @@ public class InventoryService {
         return dto;
     }
 
+    // Map stock movement entity to response DTO
     private StockMovementResponseDto mapMovement(
             StockMovementEntity movement) {
 
@@ -244,7 +253,7 @@ public class InventoryService {
         dto.setId(movement.getId());
         dto.setProductId(product.getId());
         dto.setProductName(product.getName());
-        dto.setSku(product.getSku());
+        dto.setSku(product.getLegalId());
 
         dto.setMovementType(movement.getMovementType());
         dto.setQuantity(movement.getQuantity());

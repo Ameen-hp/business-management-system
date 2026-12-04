@@ -48,4 +48,6 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
     	        @Param("excludedStatuses")
     	        Collection<OrderEntity.OrderStatus> excludedStatuses
     	);
+    
+    Optional<OrderEntity> findByOrderNumberIgnoreCase(String orderNumber);
 }

@@ -29,11 +29,11 @@ public class InventoryResponseDto {
 	public void setProductName(String productName) {
 		this.productName = productName;
 	}
-	public String getSku() {
-		return sku;
+	public String geLegalId() {
+		return legalId;
 	}
-	public void setSku(String sku) {
-		this.sku = sku;
+	public void setLegalId(String legalId) {
+		this.legalId = legalId;
 	}
 	public String getCategory() {
 		return category;
@@ -98,7 +98,7 @@ public class InventoryResponseDto {
 	private Long id;
     private Long productId;
     private String productName;
-    private String sku;
+    private String legalId;
     private String category;
     private BigDecimal sellingPrice;
     private String productStatus;

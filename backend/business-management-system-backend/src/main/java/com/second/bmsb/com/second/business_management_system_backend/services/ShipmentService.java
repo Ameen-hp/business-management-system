@@ -2,6 +2,7 @@
 package com.second.bmsb.com.second.business_management_system_backend.services;
 
 import com.second.bmsb.com.second.business_management_system_backend.dtos.EligibleShipmentOrderResponse;
+
 import com.second.bmsb.com.second.business_management_system_backend.dtos.ShipmentRequest;
 import com.second.bmsb.com.second.business_management_system_backend.dtos.ShipmentResponse;
 import com.second.bmsb.com.second.business_management_system_backend.dtos.ShipmentStatusRequest;
@@ -9,7 +10,16 @@ import com.second.bmsb.com.second.business_management_system_backend.entities.Or
 import com.second.bmsb.com.second.business_management_system_backend.entities.ShipmentEntity;
 import com.second.bmsb.com.second.business_management_system_backend.repositories.OrderRepository;
 import com.second.bmsb.com.second.business_management_system_backend.repositories.ShipmentRepository;
+import java.util.Base64;
+import java.util.Map;	
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
+import com.second.bmsb.com.second.business_management_system_backend.entities.OrderItemEntity;
+import com.second.bmsb.com.second.business_management_system_backend.entities.ProductEntity;
+import com.second.bmsb.com.second.business_management_system_backend.dtos.EligibleShipmentOrderItemResponse;
+import com.second.bmsb.com.second.business_management_system_backend.repositories.ProductRepository;	
 import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -35,14 +45,20 @@ public class ShipmentService {
 
     private final ShipmentRepository shipmentRepository;
     private final OrderRepository orderRepository;
+    private final ProductRepository productRepository;
 
     public ShipmentService(
             ShipmentRepository shipmentRepository,
-            OrderRepository orderRepository) {
+            OrderRepository orderRepository,
+            ProductRepository productRepository
+            ) {
         this.shipmentRepository = shipmentRepository;
         this.orderRepository = orderRepository;
+        this.productRepository = productRepository;
+        
     }
 
+    
     @Transactional
     public ShipmentResponse createShipment(ShipmentRequest request) {
 
@@ -59,8 +75,8 @@ public class ShipmentService {
                 "Order not found."
             ));
 
-        // Use the actual enum defined in OrderEntity.
-        if (order.getStatus() != OrderEntity.OrderStatus.Pending) {
+        // Only Processing orders can be shipped.
+        if (order.getStatus() != OrderEntity.OrderStatus.Processing) {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
                 "Only Processing orders can be shipped."
@@ -101,34 +117,81 @@ public class ShipmentService {
         return toResponse(saved);
     }
 
-    @Transactional
-    public List<ShipmentResponse> getAllShipments() {
-        return shipmentRepository.findAllByOrderByIdDesc()
-            .stream()
-            .map(this::toResponse)
-            .toList();
-    }
+@Transactional
+public List<EligibleShipmentOrderResponse> getEligibleOrders() {
 
-    @Transactional
-    public List<EligibleShipmentOrderResponse> getEligibleOrders() {
+    List<OrderEntity> eligibleOrders = orderRepository.findAll()
+        .stream()
+        .filter(order ->
+            order.getStatus() == OrderEntity.OrderStatus.Processing
+        )
+        .filter(order ->
+            !shipmentRepository.existsByOrder_Id(order.getId())
+        )
+        .toList();
 
-        return orderRepository.findAll()
-            .stream()
-            .filter(order ->
-                order.getStatus() == OrderEntity.OrderStatus.Pending
-            )
-            .filter(order ->
-                !shipmentRepository.existsByOrder_Id(order.getId())
-            )
-            .map(order -> new EligibleShipmentOrderResponse(
+    Set<Long> productIds = eligibleOrders.stream()
+        .flatMap(order -> order.getItems().stream())
+        .map(OrderItemEntity::getProductId)
+        .collect(Collectors.toSet());
+
+    Map<Long, ProductEntity> products = productRepository.findAllById(productIds)
+        .stream()
+        .collect(Collectors.toMap(
+            ProductEntity::getId,
+            Function.identity()
+        ));
+
+    return eligibleOrders.stream()
+        .map(order -> {
+
+            List<EligibleShipmentOrderItemResponse> items =
+                order.getItems().stream()
+                    .map(item -> {
+
+                        ProductEntity product = products.get(item.getProductId());
+
+                        String productImage = null;
+                        String contentType = null;
+
+                        if (product != null && product.getProductImage() != null) {
+
+                            contentType = product.getProductImageContentType();
+
+                            if (contentType != null && !contentType.isBlank()) {
+                                productImage = "data:" + contentType
+                                    + ";base64,"
+                                    + Base64.getEncoder().encodeToString(
+                                        product.getProductImage()
+                                    );
+                            }
+                        }
+
+                        return new EligibleShipmentOrderItemResponse(
+                            item.getProductId(),
+                            item.getProductName(),
+                            item.getLegalId(),
+                            item.getQuantity(),
+                            item.getUnitPrice(),
+                            item.getLineTotal(),
+                            productImage,
+                            contentType
+                        );
+                    })
+                    .toList();
+
+            return new EligibleShipmentOrderResponse(
                 order.getId(),
                 order.getOrderNumber(),
                 order.getCustomerId(),
-                order.getStatus().name()
-            ))
-            .toList();
-    }
-
+                order.getStatus().name(),
+                order.getTotalAmount(),
+                order.getOrderDate(),
+                items
+            );
+        })
+        .toList();
+}
     @Transactional
     public ShipmentResponse updateStatus(
             Long shipmentId,
@@ -204,6 +267,15 @@ public class ShipmentService {
             );
         }
     }
+    
+    @Transactional
+    public List<ShipmentResponse> getAllShipments() {
+
+        return shipmentRepository.findAll()
+            .stream()
+            .map(this::toResponse)
+            .toList();
+    }
 
     private String normalize(String value) {
         return value == null || value.isBlank()
@@ -231,5 +303,23 @@ public class ShipmentService {
             shipment.getStatus(),
             shipment.getNotes()
         );
+    }
+    
+    
+    @Transactional
+    public List<ShipmentResponse> getCustomerShipments(Long customerId) {
+
+        if (customerId == null) {
+            throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Customer authentication required."
+            );
+        }
+
+        return shipmentRepository
+            .findByOrder_CustomerIdOrderByCreatedOnDesc(customerId)
+            .stream()
+            .map(this::toResponse)
+            .toList();
     }
 }

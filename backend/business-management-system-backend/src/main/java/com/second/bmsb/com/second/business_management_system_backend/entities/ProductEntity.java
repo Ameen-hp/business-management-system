@@ -10,8 +10,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(
     name = "products",
-    uniqueConstraints = {
-        @UniqueConstraint(name = "uk_products_sku", columnNames = "sku")
+    uniqueConstraints = {@UniqueConstraint(name = "uk_products_legalId", columnNames = "legalId")
     }
 )
 @Getter
@@ -25,11 +24,10 @@ public class ProductEntity {
     @Column(nullable = false, length = 150)
     private String name;
 
-    @Column(nullable = false, length = 50, unique = true)
-    private String sku;
 
-    @Column(nullable = false, length = 100)
-    private String category;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = false)
+    private CategoryEntity category;
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
@@ -43,6 +41,8 @@ public class ProductEntity {
 
 	@Column(name = "product_image_content_type", length = 100)
 	 private String productImageContentType;
+	
+	
 	
     public String getProductImageContentType() {
 		return productImageContentType;
@@ -115,19 +115,14 @@ public class ProductEntity {
 		this.name = name;
 	}
 
-	public String getSku() {
-		return sku;
-	}
 
-	public void setSku(String sku) {
-		this.sku = sku;
-	}
+	
 
-	public String getCategory() {
+	public CategoryEntity getCategory() {
 		return category;
 	}
 
-	public void setCategory(String category) {
+	public void setCategory(CategoryEntity category) {
 		this.category = category;
 	}
 

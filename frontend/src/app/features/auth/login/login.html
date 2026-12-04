@@ -1,54 +1,253 @@
-<div class="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10">
-  <div class="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
-    <div class="mb-8 text-center">
-      <h1 class="text-2xl font-bold text-gray-900">Customer Login</h1>
-      <p class="mt-2 text-sm text-gray-500">Sign in to browse products and manage your orders.</p>
-    </div>
+<div
+  class="login-page relative flex min-h-screen items-center justify-center overflow-x-hidden bg-slate-950 px-3 py-3 sm:px-4"
+>
+  <!-- BACKGROUND -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -left-32 -top-32 h-64 w-64 rounded-full bg-indigo-600/20 blur-3xl"></div>
+    <div
+      class="absolute -bottom-32 -right-32 h-64 w-64 rounded-full bg-violet-600/20 blur-3xl"
+    ></div>
+  </div>
 
-    <form (ngSubmit)="submit()" class="space-y-5">
-      <div>
-        <label class="mb-2 block text-sm font-medium text-gray-700"> Login ID </label>
-        <input
-          [(ngModel)]="loginId"
-          name="loginId"
-          required
-          autocomplete="username"
-          class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500"
-        />
-      </div>
-
-      <div>
-        <label class="mb-2 block text-sm font-medium text-gray-700"> Password </label>
-        <div class="flex rounded-lg border border-gray-300 focus-within:border-indigo-500">
-          <input
-            [(ngModel)]="password"
-            name="password"
-            required
-            [type]="showPassword ? 'text' : 'password'"
-            autocomplete="current-password"
-            class="min-w-0 flex-1 rounded-lg px-4 py-3 outline-none"
-          />
-          <button
-            type="button"
-            (click)="showPassword = !showPassword"
-            class="px-3 text-sm text-indigo-600"
-          >
-            {{ showPassword ? 'Hide' : 'Show' }}
-          </button>
+  <!-- MAIN CONTAINER -->
+  <div
+    class="relative z-10 grid w-full max-w-[390px] overflow-hidden rounded-xl border border-white/10 bg-white shadow-2xl shadow-black/30 xl:max-w-[760px] xl:grid-cols-2"
+  >
+    <!-- BRANDING PANEL: LARGE SCREENS ONLY -->
+    <div
+      class="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-800 to-slate-950 p-6 text-white xl:flex"
+    >
+      <div class="relative z-10 flex items-center gap-3">
+        <div
+          class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-lg font-bold"
+        >
+          S
+        </div>
+        <div>
+          <h2 class="text-base font-bold">STORE</h2>
+          <p class="text-[9px] tracking-widest text-indigo-200">CUSTOMER PORTAL</p>
         </div>
       </div>
 
-      <p *ngIf="error" class="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-        {{ error }}
-      </p>
+      <div class="relative z-10">
+        <h1 class="text-3xl font-extrabold leading-tight">
+          Everything you love,
+          <span class="text-indigo-300">one login away.</span>
+        </h1>
 
-      <button
-        type="submit"
-        [disabled]="loading"
-        class="w-full rounded-lg bg-indigo-600 px-4 py-3 font-medium text-white hover:bg-indigo-700 disabled:bg-gray-300"
-      >
-        {{ loading ? 'Signing in...' : 'Sign In' }}
-      </button>
-    </form>
+        <p class="mt-3 text-xs leading-5 text-indigo-100/80">
+          Explore products, manage orders and enjoy a seamless shopping experience.
+        </p>
+      </div>
+
+      <p class="relative z-10 border-t border-white/10 pt-3 text-[10px] text-indigo-200">
+        A better shopping experience starts here.
+      </p>
+    </div>
+
+    <!-- LOGIN PANEL -->
+    <div class="flex min-w-0 items-center justify-center bg-white px-5 py-4">
+      <div class="w-full max-w-[310px]">
+        <!-- MOBILE BRAND -->
+        <div class="mb-4 flex items-center gap-2 xl:hidden">
+          <div
+            class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-base font-bold text-white"
+          >
+            S
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">STORE</h2>
+            <p class="text-[9px] tracking-widest text-slate-500">CUSTOMER PORTAL</p>
+          </div>
+        </div>
+
+        <!-- HEADER -->
+        <div class="mb-4">
+          <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Welcome Back!</h1>
+          <p class="mt-1 text-xs text-slate-500">Sign in to continue.</p>
+        </div>
+
+        <!-- FORM -->
+        <form (ngSubmit)="submit()" class="space-y-3">
+          <!-- LOGIN ID -->
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-700">
+              Login ID / Email
+            </label>
+
+            <div
+              class="flex items-center rounded-lg border border-slate-200 bg-slate-50 transition focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-500/10"
+            >
+              <span class="pl-3 text-sm text-slate-400">✉</span>
+              <input
+                [(ngModel)]="loginId"
+                name="loginId"
+                required
+                autocomplete="username"
+                placeholder="Enter login ID or email"
+                class="w-full min-w-0 bg-transparent px-3 py-2.5 text-xs text-slate-800 outline-none placeholder:text-slate-400"
+              />
+            </div>
+          </div>
+
+          <!-- PASSWORD -->
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-700"> Password </label>
+
+            <div
+              class="flex items-center rounded-lg border border-slate-200 bg-slate-50 transition focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-500/10"
+            >
+              <span class="pl-3 text-sm text-slate-400">🔒</span>
+              <input
+                [(ngModel)]="password"
+                name="password"
+                required
+                [type]="showPassword ? 'text' : 'password'"
+                autocomplete="current-password"
+                placeholder="Enter password"
+                class="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-xs text-slate-800 outline-none placeholder:text-slate-400"
+              />
+              <button
+                type="button"
+                (click)="showPassword = !showPassword"
+                class="px-3 text-[10px] font-semibold text-indigo-600"
+              >
+                {{ showPassword ? 'HIDE' : 'SHOW' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- CAPTCHA -->
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wide text-slate-600">
+                Security Verification
+              </span>
+              <span class="text-[9px] text-slate-400">Protected Login</span>
+            </div>
+
+            <!-- ROBOT CHECK -->
+            @if (!captchaVerified) {
+              <button
+                type="button"
+                [disabled]="captchaLoading"
+                (click)="showCaptcha()"
+                class="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left shadow-sm disabled:opacity-50"
+              >
+                <span class="flex items-center gap-2">
+                  <span class="h-4 w-4 rounded border-2 border-slate-300"></span>
+                  <span class="text-xs font-medium text-slate-700">I'm not a robot</span>
+                </span>
+                <span class="text-lg text-indigo-600">🛡</span>
+              </button>
+            }
+
+            <!-- CAPTCHA CHALLENGE -->
+            @if (showCaptchaBox && !captchaVerified) {
+              <div class="mt-2 rounded-lg border border-slate-200 bg-white p-2.5">
+                <h3 class="mb-2 text-xs font-bold text-slate-800">Security Challenge</h3>
+
+                @if (captchaLoading) {
+                  <div class="flex flex-col items-center py-3">
+                    <div
+                      class="mb-2 h-6 w-6 animate-spin rounded-full border-4 border-indigo-100 border-t-indigo-600"
+                    ></div>
+                    <p class="text-[10px] text-slate-500">Loading challenge...</p>
+                  </div>
+                }
+
+                @if (!captchaLoading && captcha) {
+                  <div class="mb-2 rounded-lg bg-indigo-50 p-2">
+                    <p class="text-center text-xs font-semibold text-indigo-950">
+                      {{ captcha.question }}
+                    </p>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-1.5">
+                    @for (item of captcha.items; track item) {
+                      <button
+                        type="button"
+                        (click)="selectCaptchaItem(item)"
+                        [disabled]="captchaVerifying"
+                        [class.border-indigo-600]="selectedCaptchaItem === item"
+                        [class.bg-indigo-50]="selectedCaptchaItem === item"
+                        [class.text-indigo-700]="selectedCaptchaItem === item"
+                        class="min-w-0 rounded-md border border-slate-200 bg-white px-2 py-2 text-[11px] font-medium text-slate-700 disabled:opacity-50"
+                      >
+                        {{ item }}
+                      </button>
+                    }
+                  </div>
+
+                  @if (captchaError) {
+                    <div class="mt-2 rounded-md bg-red-50 p-2 text-[10px] text-red-600">
+                      {{ captchaError }}
+                    </div>
+                  }
+
+                  <div class="mt-2 flex items-center justify-between">
+                    <button
+                      type="button"
+                      (click)="loadCaptcha()"
+                      [disabled]="captchaLoading || captchaVerifying"
+                      class="text-[10px] font-semibold text-indigo-600 disabled:opacity-50"
+                    >
+                      ↻ New Challenge
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="verifyCaptcha()"
+                      [disabled]="!selectedCaptchaItem || captchaVerifying"
+                      class="rounded-md bg-indigo-600 px-3 py-1.5 text-[10px] font-bold text-white disabled:bg-slate-300"
+                    >
+                      {{ captchaVerifying ? 'Verifying...' : 'Verify' }}
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- VERIFIED -->
+            @if (captchaVerified) {
+              <div
+                class="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-2"
+              >
+                <span class="text-sm font-bold text-emerald-600">✓</span>
+                <p class="text-xs font-semibold text-emerald-800">Verification Completed</p>
+              </div>
+            }
+          </div>
+
+          <!-- LOGIN ERROR -->
+          @if (error) {
+            <div class="rounded-lg border border-red-100 bg-red-50 p-2.5 text-xs text-red-700">
+              {{ error }}
+            </div>
+          }
+
+          <!-- SIGN IN -->
+          <button
+            type="submit"
+            [disabled]="loading || !captchaVerified || !captchaVerificationToken"
+            class="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:shadow-lg disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:shadow-none"
+          >
+            {{ loading ? 'Signing in...' : 'Sign In' }}
+            @if (!loading) {
+              <span>→</span>
+            }
+          </button>
+
+          <div class="text-center">
+            <p class="text-[10px] text-slate-400">🔒 Your information is protected.</p>
+          </div>
+        </form>
+
+        <!-- COPYRIGHT -->
+        <div class="mt-3 border-t border-slate-100 pt-2 text-center">
+          <p class="text-[9px] text-slate-400">© {{ currentYear }} Customer Portal</p>
+        </div>
+      </div>
+    </div>
   </div>
 </div>

@@ -133,7 +133,7 @@ public OrderResponseDto createOrder(OrderRequestDto request) {
 
         System.out.println("DEBUG 9: Product found: "
                 + product.getName()
-                + ", SKU: " + product.getSku()
+                
                 + ", Status: " + product.getStatus()
                 + ", Price: " + product.getPrice());
 
@@ -203,7 +203,21 @@ public OrderResponseDto createOrder(OrderRequestDto request) {
 
         item.setProductId(product.getId());
         item.setProductName(product.getName());
-        item.setSku(product.getSku());
+        String productLegalId = product.getLegalId();
+
+        System.out.println("DEBUG Product Legal ID: " + productLegalId);
+
+        if (productLegalId == null || productLegalId.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Legal ID is missing for product: " + product.getName()
+            );
+        }
+
+        item.setLegalId(productLegalId);
+
+        System.out.println("DEBUG OrderItem Legal ID: " + item.getLegalId());
+       
         item.setQuantity(quantity);
         item.setUnitPrice(product.getPrice());
 
@@ -227,7 +241,17 @@ public OrderResponseDto createOrder(OrderRequestDto request) {
     System.out.println("DEBUG 18: Saving order and order items to database");
 
     OrderEntity savedOrder = orderRepository.saveAndFlush(order);
+    System.out.println("DEBUG 19: Order saved successfully. ID: "
+            + savedOrder.getId()
+            + ", Order number: " + savedOrder.getOrderNumber());
 
+    // Generate invoice for the newly created order.
+    System.out.println("DEBUG 19.1: Generating invoice...");
+
+    invoiceService.createInvoiceForOrder(savedOrder.getId());
+
+    System.out.println("DEBUG 19.2: Invoice generation completed.");
+    
     System.out.println("DEBUG 19: Order saved successfully. ID: "
             + savedOrder.getId()
             + ", Order number: " + savedOrder.getOrderNumber());
@@ -431,7 +455,7 @@ public OrderResponseDto createOrder(OrderRequestDto request) {
                         item.getId(),
                         item.getProductId(),
                         item.getProductName(),
-                        item.getSku(),
+                        item.getLegalId(),
                         item.getQuantity(),
                         item.getUnitPrice(),
                         item.getLineTotal()))

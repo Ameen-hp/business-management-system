@@ -94,7 +94,7 @@ public class InvoicePdfService {
 
             for (OrderItemEntity item : invoice.getOrder().getItems()) {
                 table.addCell(safe(item.getProductName()));
-                table.addCell(safe(item.getSku()));
+                table.addCell(safe(item.getLegalId()));
                 table.addCell(String.valueOf(item.getQuantity()));
                 table.addCell(money(item.getUnitPrice()));
                 table.addCell(money(item.getLineTotal()));

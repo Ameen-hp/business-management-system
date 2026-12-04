@@ -1,12 +1,18 @@
+
 package com.second.bmsb.com.second.business_management_system_backend.services;
 
 import com.second.bmsb.com.second.business_management_system_backend.dtos.ProductRequestDto;
 import com.second.bmsb.com.second.business_management_system_backend.dtos.ProductResponseDto;
+import com.second.bmsb.com.second.business_management_system_backend.entities.CategoryEntity;
 import com.second.bmsb.com.second.business_management_system_backend.entities.ProductEntity;
 import com.second.bmsb.com.second.business_management_system_backend.exceptions.*;
+import com.second.bmsb.com.second.business_management_system_backend.repositories.CategoryRepository;
 import com.second.bmsb.com.second.business_management_system_backend.repositories.ProductRepository;
+
 import org.springframework.web.multipart.MultipartFile;
+
 import java.io.IOException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -23,66 +29,106 @@ public class ProductService {
             LoggerFactory.getLogger(ProductService.class);
 
     private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
 
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(
+            ProductRepository productRepository,
+            CategoryRepository categoryRepository) {
+
         this.productRepository = productRepository;
+        this.categoryRepository = categoryRepository;
     }
 
-    // Create product
-    @Transactional
-    public ProductResponseDto createProduct(
-            ProductRequestDto request,
-            MultipartFile image) {
 
-        validateRequest(request, true);
 
-        try {
-            String sku = request.getSku().trim();
+@Transactional
+public ProductResponseDto createProduct(
+        ProductRequestDto request,
+        MultipartFile image) {
 
-            if (productRepository.existsBySkuIgnoreCase(sku)) {
-                throw new DataAlreadyExist(
-                        "Product with this SKU already exists");
-            }
+    // 1. Validate incoming request
+    validateRequest(request, true);
 
-            ProductEntity product = new ProductEntity();
+    try {
+        // 2. Normalize the product legal ID
+        String legalId = request.getLegalId().trim();
 
-            product.setName(request.getName().trim());
-            product.setSku(sku);
-            product.setCategory(request.getCategory().trim());
-            product.setPrice(request.getPrice());
-            product.setDescription(normalizeDescription(request.getDescription()));
-
-            product.setLegalId(
-                    request.getLegalId() == null
-                            ? null
-                            : request.getLegalId().trim()
+        // 3. Check whether this legal ID already exists
+        if (productRepository.existsByLegalIdIgnoreCase(legalId)) {
+            throw new DataAlreadyExist(
+                    "Product with this SKU already exists"
             );
-
-            product.setProductImage(getImageBytes(image));
-            if (image != null && !image.isEmpty()) {
-                product.setProductImageContentType(image.getContentType());
-            }
-            // New products are Active unless a valid status is supplied.
-            product.setStatus(
-                    request.getStatus() == null
-                            || request.getStatus().isBlank()
-                            ? "Active"
-                            : normalizeStatus(request.getStatus())
-            );
-
-            ProductEntity savedProduct = productRepository.save(product);
-
-            log.info("Product created successfully. ID: {}", savedProduct.getId());
-
-            return mapToResponse(savedProduct);
-
-        } catch (InvalidData | DataAlreadyExist ex) {
-            throw ex;
-        } catch (DataAccessException ex) {
-            log.error("Database error while creating product", ex);
-            throw new DataSaveException("Unable to save product");
         }
+
+        // 4. Find the category from the database
+        CategoryEntity category = categoryRepository.findById(
+                request.getCategoryId()
+        ).orElseThrow(() ->
+                new BusinessException(
+                        "Category not found with ID: "
+                                + request.getCategoryId()
+                )
+        );
+
+        // 5. Create a new product entity
+        ProductEntity product = new ProductEntity();
+
+        product.setName(request.getName().trim());
+        product.setLegalId(legalId);
+        product.setCategory(category);
+        product.setPrice(request.getPrice());
+        product.setDescription(
+                normalizeDescription(request.getDescription())
+        );
+
+        // 6. Handle product image
+        product.setProductImage(getImageBytes(image));
+
+        if (image != null && !image.isEmpty()) {
+            product.setProductImageContentType(image.getContentType());
+        }
+
+        // 7. Set product status
+        product.setStatus(
+                request.getStatus() == null
+                        || request.getStatus().isBlank()
+                        ? "Active"
+                        : normalizeStatus(request.getStatus())
+        );
+
+        // 8. Save product in database
+        ProductEntity savedProduct = productRepository.save(product);
+
+        // 9. Log successful creation
+        log.info(
+                "Product created successfully. ID: {}, Legal ID: {}",
+                savedProduct.getId(),
+                savedProduct.getLegalId()
+        );
+
+        // 10. Convert entity into response DTO
+        return mapToResponse(savedProduct);
+
+    } catch (InvalidData | DataAlreadyExist | BusinessException ex) {
+
+        // Preserve business and validation exceptions
+        throw ex;
+
+    } catch (DataAccessException ex) {
+
+        // Log the original database exception
+        log.error(
+                "Database error while creating product. Legal ID: {}",
+                request.getLegalId(),
+                ex
+        );
+
+        // Preserve the original exception as the cause
+        throw new DataSaveException(
+                "Unable to save product: " + ex.getMostSpecificCause().getMessage()
+        );
     }
+}
 
     // Get all products
     @Transactional(readOnly = true)
@@ -137,18 +183,25 @@ public class ProductService {
                             new BusinessException(
                                     "Product not found with ID: " + id));
 
-            String sku = request.getSku().trim();
+            String legalId = request.getLegalId().trim();
 
-            if (productRepository.existsBySkuIgnoreCaseAndIdNot(sku, id)) {
+            if (productRepository.existsByLegalIdIgnoreCaseAndIdNot(legalId, id)) {
                 throw new DataAlreadyExist(
                         "Another product already uses this SKU");
             }
 
+            CategoryEntity category = categoryRepository.findById(
+                    request.getCategoryId()
+            ).orElseThrow(() ->
+                    new BusinessException(
+                            "Category not found with ID: " + request.getCategoryId()));
+
             product.setName(request.getName().trim());
-            product.setSku(sku);
-            product.setCategory(request.getCategory().trim());
+            product.setLegalId(legalId);
+            product.setCategory(category);
             product.setPrice(request.getPrice());
             product.setDescription(normalizeDescription(request.getDescription()));
+
             product.setLegalId(
                     request.getLegalId() == null
                             ? null
@@ -254,21 +307,16 @@ public class ProductService {
             throw new InvalidData("Product name cannot exceed 150 characters");
         }
 
-        if (request.getSku() == null || request.getSku().isBlank()) {
+        if (request.getLegalId() == null || request.getLegalId().isBlank()) {
             throw new InvalidData("Product SKU is required");
         }
 
-        if (request.getSku().trim().length() > 50) {
+        if (request.getLegalId().trim().length() > 50) {
             throw new InvalidData("Product SKU cannot exceed 50 characters");
         }
 
-        if (request.getCategory() == null
-                || request.getCategory().isBlank()) {
+        if (request.getCategoryId() == null || request.getCategoryId() <= 0) {
             throw new InvalidData("Product category is required");
-        }
-
-        if (request.getCategory().trim().length() > 100) {
-            throw new InvalidData("Product category cannot exceed 100 characters");
         }
 
         BigDecimal price = request.getPrice();
@@ -277,8 +325,7 @@ public class ProductService {
             throw new InvalidData("Product price must be greater than zero");
         }
 
-        if (price.scale() > 2
-                || price.precision() > 12) {
+        if (price.scale() > 2 || price.precision() > 12) {
             throw new InvalidData(
                     "Product price must have at most 10 integer digits and 2 decimal places");
         }
@@ -301,7 +348,6 @@ public class ProductService {
         }
     }
 
-    
     private String normalizeStatus(String status) {
         if (status == null || status.isBlank()) {
             throw new InvalidData("Product status is required");
@@ -326,76 +372,102 @@ public class ProductService {
                 : description.trim();
     }
 
+    // Delete products by category name
+    @Transactional
+    public long deleteProductsByCategory(String categoryName) {
 
-
-@Transactional
-public long deleteProductsByCategory(String categoryName) {
-    if (categoryName == null || categoryName.isBlank()) {
-        throw new InvalidData("Category name is required");
-    }
-
-    String normalizedCategory = categoryName.trim();
-
-    try {
-        List<ProductEntity> products =
-                productRepository.findByCategoryIgnoreCase(normalizedCategory);
-
-        long deletedCount = products.size();
-
-        if (deletedCount > 0) {
-            productRepository.deleteAll(products);
+        if (categoryName == null || categoryName.isBlank()) {
+            throw new InvalidData("Category name is required");
         }
 
-        log.info(
-                "Deleted {} product(s) from category '{}'",
-                deletedCount,
-                normalizedCategory
-        );
+        String normalizedCategory = categoryName.trim();
 
-        return deletedCount;
-    } catch (DataAccessException ex) {
-        log.error(
-                "Failed to delete products for category '{}'",
-                normalizedCategory,
-                ex
-        );
+        try {
+            CategoryEntity category = categoryRepository
+                    .findByNameIgnoreCase(normalizedCategory)
+                    .orElseThrow(() ->
+                            new BusinessException(
+                                    "Category not found: " + normalizedCategory));
 
-        throw new DataSaveException(
-                "Unable to delete products for this category"
-        );
+            List<ProductEntity> products =
+                    productRepository.findByCategory(category);
+
+            long deletedCount = products.size();
+
+            if (deletedCount > 0) {
+                productRepository.deleteAll(products);
+            }
+
+            log.info(
+                    "Deleted {} product(s) from category '{}'",
+                    deletedCount,
+                    normalizedCategory
+            );
+
+            return deletedCount;
+
+        } catch (BusinessException ex) {
+            throw ex;
+        } catch (DataAccessException ex) {
+            log.error(
+                    "Failed to delete products for category '{}'",
+                    normalizedCategory,
+                    ex
+            );
+
+            throw new DataSaveException(
+                    "Unable to delete products for this category"
+            );
+        }
     }
-}
 
+ // Map entity to response DTO
     private ProductResponseDto mapToResponse(ProductEntity product) {
+
         ProductResponseDto response = new ProductResponseDto();
 
         response.setId(product.getId());
         response.setName(product.getName());
-        response.setSku(product.getSku());
-        response.setCategory(product.getCategory());
+        response.setLegalId(product.getLegalId());
+
+        // Handle products that do not yet have a category
+        if (product.getCategory() != null) {
+            response.setCategoryId(product.getCategory().getId());
+            response.setCategory(product.getCategory().getName());
+        } else {
+            response.setCategoryId(null);
+            response.setCategory(null);
+        }
+
         response.setPrice(product.getPrice());
         response.setDescription(product.getDescription());
         response.setStatus(product.getStatus());
+
         response.setCreatedOn(product.getCreatedOn());
         response.setUpdatedOn(product.getUpdatedOn());
-        response.setLegalId(product.getLegalId());
-        response.setProductImageContentType(product.getProductImageContentType());
+
+        response.setProductImageContentType(
+                product.getProductImageContentType()
+        );
+
         response.setProductImage(
                 product.getProductImage() != null
                         ? java.util.Base64.getEncoder()
-                            .encodeToString(product.getProductImage())
+                                .encodeToString(product.getProductImage())
                         : null
         );
-        
+
         System.out.println(
-        	    "ENTITY CONTENT TYPE = " + product.getProductImageContentType()
-        	);
+                "ENTITY CONTENT TYPE = " + product.getProductImageContentType()
+        );
 
         return response;
     }
-    
+
+    // Get product by Legal ID
     @Transactional(readOnly = true)
     public ProductResponseDto getProductByLegalId(String legalId) {
+
         if (legalId == null || legalId.isBlank()) {
             throw new IllegalArgumentException("Legal ID is required");
         }
@@ -409,9 +481,8 @@ public long deleteProductsByCategory(String categoryName) {
 
         return mapToResponse(product);
     }
-    
-//    image helper 
-    
+
+    // Image helper
     private byte[] getImageBytes(MultipartFile image) {
 
         if (image == null || image.isEmpty()) {

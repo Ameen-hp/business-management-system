@@ -5,20 +5,7 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../../core/guards/interceptors/services/api.service';
 import { CartService } from '../../../core/guards/interceptors/services/cart.services';
-
-interface Product {
-  id: number;
-  name: string;
-  sku: string;
-  category: string;
-  price: number;
-  description?: string;
-  status: string;
-
-  // Product image fields returned by the backend
-  productImage?: string | null;
-  productImageContentType?: string | null;
-}
+import { ProductResponse } from '../../../shared/models/product.model';
 
 interface Inventory {
   productId: number;
@@ -36,7 +23,7 @@ export class CatalogComponent implements OnInit {
   private cart = inject(CartService);
   private cdr = inject(ChangeDetectorRef);
 
-  products: Product[] = [];
+  products: ProductResponse[] = [];
   stock = new Map<number, number>();
 
   search = '';
@@ -57,7 +44,7 @@ export class CatalogComponent implements OnInit {
     this.message = '';
 
     this.api.getAllProducts().subscribe({
-      next: (data: Product[]) => {
+      next: (data) => {
         this.products = (Array.isArray(data) ? data : []).filter(
           (product) => product.status?.toLowerCase() === 'active',
         );
@@ -116,15 +103,15 @@ export class CatalogComponent implements OnInit {
     ].sort((a, b) => a.localeCompare(b));
   }
 
-  // Filter products by name, SKU, description, and category
-  get filteredProducts(): Product[] {
+  // Filter products by name, legalId, description, and category
+  get filteredProducts(): ProductResponse[] {
     const query = this.search.trim().toLowerCase();
 
     return this.products.filter((product) => {
       const matchesSearch =
         !query ||
         product.name?.toLowerCase().includes(query) ||
-        product.sku?.toLowerCase().includes(query) ||
+        product.legalId?.toLowerCase().includes(query) ||
         product.category?.toLowerCase().includes(query) ||
         product.description?.toLowerCase().includes(query);
 
@@ -140,7 +127,7 @@ export class CatalogComponent implements OnInit {
   }
 
   // Add product and its image details to the cart
-  addToCart(product: Product): void {
+  addToCart(product: ProductResponse): void {
     this.message = '';
     this.error = '';
 
@@ -154,12 +141,10 @@ export class CatalogComponent implements OnInit {
     const result = this.cart.addItem({
       productId: product.id,
       name: product.name,
-      sku: product.sku,
+      legalId: product.legalId ?? '',
       price: Number(product.price),
       quantity: 1,
       availableStock,
-
-      // Pass the actual product image data, not the stock quantity
       productImage: product.productImage ?? null,
       productImageContentType: product.productImageContentType ?? null,
     });

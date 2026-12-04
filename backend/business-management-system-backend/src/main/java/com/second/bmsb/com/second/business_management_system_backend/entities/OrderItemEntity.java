@@ -7,7 +7,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "order_items")
+@Table(name = "order_itemss")
 @Getter
 @Setter
 public class OrderItemEntity {
@@ -27,9 +27,8 @@ public class OrderItemEntity {
     @Column(nullable = false, length = 200)
     private String productName;
 
-    @Column(nullable = false, length = 100)
-    private String sku;
-
+    @Column(name = "legalId", nullable = false)
+    private String legalId;
     @Column(nullable = false)
     private Integer quantity;
 
@@ -71,12 +70,12 @@ public class OrderItemEntity {
 		this.productName = productName;
 	}
 
-	public String getSku() {
-		return sku;
+	public String getLegalId() {
+		return legalId;
 	}
 
-	public void setSku(String sku) {
-		this.sku = sku;
+	public void setLegalId(String legalId) {
+		this.legalId = legalId;
 	}
 
 	public Integer getQuantity() {

@@ -13,12 +13,22 @@ public class ProductResponseDto {
 
     private Long id;
     private String name;
-    private String sku;
+   
     private String category;
     private BigDecimal price;
     private String description;
+    private Long categoryId;
 
-    private String legalId;
+
+    public Long getCategoryId() {
+		return categoryId;
+	}
+
+	public void setCategoryId(Long categoryId) {
+		this.categoryId = categoryId;
+	}
+
+	private String legalId;
 
     // Base64-encoded image, not raw database bytes
     private String productImage;
@@ -50,14 +60,6 @@ public class ProductResponseDto {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getSku() {
-        return sku;
-    }
-
-    public void setSku(String sku) {
-        this.sku = sku;
     }
 
     public String getCategory() {

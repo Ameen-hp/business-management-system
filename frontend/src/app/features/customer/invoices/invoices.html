@@ -347,12 +347,12 @@ html
                       </span>
                     </td>
                     <td class="whitespace-nowrap px-4 py-4 text-right text-slate-600">
-                      {{ item.unitPrice | currency: 'PKR ' : 'symbol' : '1.2-2' }}
+                      {{ item.unitPrice | currency: 'USD ' : 'symbol' : '1.2-2' }}
                     </td>
                     <td
                       class="whitespace-nowrap px-4 py-4 text-right font-bold text-slate-900 sm:px-5"
                     >
-                      {{ item.lineTotal | currency: 'PKR ' : 'symbol' : '1.2-2' }}
+                      {{ item.lineTotal | currency: 'USD ' : 'symbol' : '1.2-2' }}
                     </td>
                   </tr>
 
@@ -393,10 +393,10 @@ html
               <span
                 class="break-words text-right text-xl font-extrabold text-indigo-700 sm:text-2xl"
               >
-                {{ order.totalAmount | currency: 'PKR ' : 'symbol' : '1.2-2' }}
+                {{ order.totalAmount | currency: 'USD ' : 'symbol' : '1.2-2' }}
               </span>
             </div>
-            <p class="mt-2 text-right text-xs text-slate-500">Currency: Pakistani Rupee (PKR)</p>
+            <p class="mt-2 text-right text-xs text-slate-500">Currency: Pakistani Rupee (USD)</p>
           </div>
         </div>
 

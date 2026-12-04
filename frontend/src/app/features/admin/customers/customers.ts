@@ -1,7 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
+
 import { ApiService } from '../../../core/guards/interceptors/services/api.service';
+
 import { CustomerRequest, CustomerResponse } from '../../../shared/models/customer.model';
+
 // Keep the same properties used by your existing HTML.
 interface Customer {
   id: number;
@@ -18,11 +23,19 @@ interface Customer {
   imports: [FormsModule],
   templateUrl: './customers.html',
   styleUrl: './customers.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomersComponent implements OnInit {
+  constructor(
+    private apiService: ApiService,
+    private cdr: ChangeDetectorRef,
+  ) {}
+
   searchTerm = '';
+
   showForm = false;
   editingId: number | null = null;
+
   loading = false;
   saving = false;
 
@@ -36,33 +49,49 @@ export class CustomersComponent implements OnInit {
     temporaryPassword: '',
   };
 
-  constructor(private apiService: ApiService) {}
-
+  // Initialize component
   ngOnInit(): void {
-    setTimeout(() => {
-      this.loadCustomers();
-    });
+    this.loadCustomers();
   }
 
   // Load real customers from Spring Boot.
   loadCustomers(): void {
-    this.loading = true;
+    if (this.loading) {
+      return;
+    }
 
-    this.apiService.getAllCustomers().subscribe({
-      next: (response: CustomerResponse[]) => {
-        this.customers = response.map((customer) => this.mapCustomer(customer));
-        console.log('Loaded customers:', this.customers);
-        this.loading = false;
-      },
-      error: (error: unknown) => {
-        this.loading = false;
-        console.error('Failed to load customers:', error);
-        alert('Unable to load customers. Please check the backend.');
-      },
-    });
+    this.loading = true;
+    this.cdr.markForCheck();
+
+    this.apiService
+      .getAllCustomers()
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (response: CustomerResponse[]) => {
+          this.customers = response.map((customer) => this.mapCustomer(customer));
+
+          console.log('Loaded customers:', this.customers);
+          this.cdr.detectChanges();
+          // Notify Angular that customer data has changed.
+          this.cdr.markForCheck();
+        },
+
+        error: (error: unknown) => {
+          console.error('Failed to load customers:', error);
+
+          alert('Unable to load customers. Please check the backend.');
+
+          this.cdr.markForCheck();
+        },
+      });
   }
 
-  // Convert backend fields into the existing HTML field names.
+  // Convert backend fields into existing HTML field names.
   private mapCustomer(customer: CustomerResponse): Customer {
     return {
       id: customer.id,
@@ -74,6 +103,7 @@ export class CustomersComponent implements OnInit {
     };
   }
 
+  // Search customers.
   get filteredCustomers(): Customer[] {
     const term = this.searchTerm.trim().toLowerCase();
 
@@ -89,20 +119,24 @@ export class CustomersComponent implements OnInit {
     );
   }
 
+  // Active customer count.
   get activeCount(): number {
     return this.customers.filter((customer) => customer.status === 'Active').length;
   }
 
+  // Inactive customer count.
   get inactiveCount(): number {
     return this.customers.filter((customer) => customer.status === 'Inactive').length;
   }
 
+  // Open create form.
   openCreateForm(): void {
     this.editingId = null;
     this.resetForm();
     this.showForm = true;
   }
 
+  // Open edit form.
   openEditForm(customer: Customer): void {
     this.editingId = customer.id;
 
@@ -117,6 +151,7 @@ export class CustomersComponent implements OnInit {
     this.showForm = true;
   }
 
+  // Save customer.
   saveCustomer(): void {
     const name = this.form.name.trim();
     const email = this.form.email.trim().toLowerCase();
@@ -151,36 +186,55 @@ export class CustomersComponent implements OnInit {
       address,
     };
 
-    if (this.editingId === null) {
-      request.password = password;
-    }
-
     this.saving = true;
+    this.cdr.markForCheck();
 
+    // Update existing customer.
     if (this.editingId !== null) {
-      this.apiService.updateCustomer(this.editingId, request).subscribe({
-        next: (response: CustomerResponse) => {
-          this.replaceCustomer(response);
-          this.finishSave('Customer updated successfully.');
-        },
-        error: (error: unknown) => {
-          this.handleSaveError(error, 'update');
-        },
-      });
+      this.apiService
+        .updateCustomer(this.editingId, request)
+        .pipe(
+          finalize(() => {
+            this.saving = false;
+            this.cdr.markForCheck();
+          }),
+        )
+        .subscribe({
+          next: (response: CustomerResponse) => {
+            this.replaceCustomer(response);
+
+            this.finishSave('Customer updated successfully.');
+          },
+
+          error: (error: unknown) => {
+            this.handleSaveError(error, 'update');
+          },
+        });
     } else {
-      this.apiService.createCustomer(request).subscribe({
-        next: (response: CustomerResponse) => {
-          this.customers.unshift(this.mapCustomer(response));
-          this.finishSave('Customer created successfully.');
-        },
-        error: (error: unknown) => {
-          this.handleSaveError(error, 'create');
-        },
-      });
+      // Create new customer.
+      this.apiService
+        .createCustomer(request)
+        .pipe(
+          finalize(() => {
+            this.saving = false;
+            this.cdr.markForCheck();
+          }),
+        )
+        .subscribe({
+          next: (response: CustomerResponse) => {
+            this.customers = [this.mapCustomer(response), ...this.customers];
+
+            this.finishSave('Customer created successfully.');
+          },
+
+          error: (error: unknown) => {
+            this.handleSaveError(error, 'create');
+          },
+        });
     }
   }
 
-  // Persist customer status using the backend update endpoint.
+  // Persist customer status using backend update endpoint.
   toggleStatus(customer: Customer): void {
     const newActiveStatus = customer.status !== 'Active';
 
@@ -195,40 +249,58 @@ export class CustomersComponent implements OnInit {
     this.apiService.updateCustomer(customer.id, request).subscribe({
       next: (response: CustomerResponse) => {
         this.replaceCustomer(response);
+
+        this.cdr.markForCheck();
       },
+
       error: (error: unknown) => {
         console.error('Failed to update customer status:', error);
+
         alert('Unable to update customer status.');
+
+        this.cdr.markForCheck();
       },
     });
   }
 
+  // Close form.
   closeForm(): void {
     this.showForm = false;
     this.resetForm();
   }
 
+  // Replace updated customer.
   private replaceCustomer(response: CustomerResponse): void {
     const updatedCustomer = this.mapCustomer(response);
 
     this.customers = this.customers.map((customer) =>
       customer.id === updatedCustomer.id ? updatedCustomer : customer,
     );
+
+    this.cdr.markForCheck();
   }
 
+  // Finish save operation.
   private finishSave(message: string): void {
-    this.saving = false;
     this.showForm = false;
+
     this.resetForm();
+
     alert(message);
+
+    this.cdr.markForCheck();
   }
 
+  // Handle save errors.
   private handleSaveError(error: unknown, action: string): void {
-    this.saving = false;
     console.error(`Failed to ${action} customer:`, error);
+
     alert(`Unable to ${action} customer. Please try again.`);
+
+    this.cdr.markForCheck();
   }
 
+  // Reset customer form.
   private resetForm(): void {
     this.form = {
       name: '',

@@ -1,104 +1,151 @@
-<div class="page-container mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-5 lg:px-8">
+<div class="page-container mx-auto w-full max-w-[1600px] min-w-0 px-3 py-4 sm:px-5 lg:px-8">
   <!-- Page Header -->
-  <div
-    class="page-header mb-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-gradient-to-r from-white via-white to-blue-50 p-5 shadow-sm sm:flex-row sm:items-center sm:p-7"
+  <header
+    class="page-header mb-4 flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:px-6 sm:py-5"
   >
-    <div>
+    <div class="min-w-0">
       <h1 class="page-title">Products</h1>
       <p class="page-description">Create, update, and manage your business products.</p>
     </div>
-    <button class="btn-primary" type="button" (click)="openCreateForm()">+ Add Product</button>
-  </div>
+    <button class="btn-primary shrink-0" type="button" (click)="openCreateForm()">
+      + Add Product
+    </button>
+  </header>
 
   <!-- Summary Cards -->
-  <div class="stats-grid mb-6 gap-4">
-    <div class="app-card">
-      <p class="text-sm text-slate-500">Total Products</p>
-      <h2 class="mt-2 text-2xl font-bold text-slate-800">{{ products.length }}</h2>
+  <section aria-label="Product summary" class="stats-grid mb-4 gap-3 sm:gap-4">
+    <div class="app-card min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Products</p>
+      <p class="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-slate-900">
+        {{ products.length }}
+      </p>
     </div>
 
-    <div class="app-card">
-      <p class="text-sm text-slate-500">Active Products</p>
-      <h2 class="mt-2 text-2xl font-bold text-green-600">{{ activeCount }}</h2>
+    <div class="app-card min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Active Products</p>
+      <p class="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-emerald-600">
+        {{ activeCount }}
+      </p>
     </div>
 
-    <div class="app-card">
-      <p class="text-sm text-slate-500">Inactive Products</p>
-      <h2 class="mt-2 text-2xl font-bold text-slate-500">{{ inactiveCount }}</h2>
+    <div class="app-card min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Inactive Products</p>
+      <p class="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-slate-500">
+        {{ inactiveCount }}
+      </p>
     </div>
 
-    <div class="app-card">
-      <p class="text-sm text-slate-500">Combined Listed Price</p>
-      <h2 class="mt-2 text-2xl font-bold text-blue-600">
+    <div class="app-card min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">
+        Combined Listed Price
+      </p>
+      <p class="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-[#0b4eb3]">
         Rs. {{ totalProductValue | number: '1.0-2' }}
-      </h2>
+      </p>
       <p class="mt-1 text-xs text-slate-400">Sum of product prices, not inventory value</p>
     </div>
-  </div>
+  </section>
 
   <!-- Search and Filters -->
-  <div class="app-card mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+  <section
+    class="app-card mb-4 min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+    aria-label="Product search and filters"
+  >
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-      <div>
+      <div class="min-w-0">
         <label class="form-label" for="productSearch">Search products</label>
         <input
           id="productSearch"
-          class="form-input"
+          class="form-input w-full"
           type="text"
           name="productSearch"
           [(ngModel)]="searchTerm"
-          placeholder="Search name, SKU, Legal ID, category..."
+          placeholder="Search name, Legal ID, category..."
         />
       </div>
 
-      <div>
+      <div class="min-w-0">
         <label class="form-label" for="categoryFilter">Category</label>
         <select
           id="categoryFilter"
-          class="form-input"
+          class="form-input w-full"
           name="categoryFilter"
           [(ngModel)]="categoryFilter"
         >
           <option value="All">All Categories</option>
-          @for (category of categories; track category) {
-            <option [value]="category">{{ category }}</option>
+          @for (category of categories; track category.id) {
+            <option [value]="category.name">{{ category.name }}</option>
           }
         </select>
       </div>
 
-      <div>
+      <div class="min-w-0">
         <label class="form-label" for="statusFilter">Status</label>
-        <select id="statusFilter" class="form-input" name="statusFilter" [(ngModel)]="statusFilter">
+        <select
+          id="statusFilter"
+          class="form-input w-full"
+          name="statusFilter"
+          [(ngModel)]="statusFilter"
+        >
           <option value="All">All Statuses</option>
           <option value="Active">Active</option>
           <option value="Inactive">Inactive</option>
         </select>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Desktop Products Table -->
+  <!-- Desktop Products Table (Only inner data section scrolls vertically) -->
   <div
-    class="hidden w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block"
+    class="hidden max-h-[520px] w-full min-w-0 overflow-y-auto overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block"
   >
-    <table class="app-table w-full min-w-[820px]">
-      <thead>
+    <table class="app-table w-full min-w-[820px] border-collapse">
+      <thead class="sticky top-0 z-10 border-b border-slate-200 bg-slate-50">
         <tr>
-          <th>Product</th>
-          <th>SKU</th>
-          <th>Legal ID</th>
-          <th>Category</th>
-          <th>Price</th>
-          <th>Status</th>
-          <th>Actions</th>
+          <th
+            scope="col"
+            class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+          >
+            Product
+          </th>
+          <th
+            scope="col"
+            class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+          >
+            Legal ID
+          </th>
+          <th
+            scope="col"
+            class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+          >
+            Category
+          </th>
+          <th
+            scope="col"
+            class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+          >
+            Price
+          </th>
+          <th
+            scope="col"
+            class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600"
+          >
+            Status
+          </th>
+          <th
+            scope="col"
+            class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-600"
+          >
+            Actions
+          </th>
         </tr>
       </thead>
 
-      <tbody>
+      <tbody class="divide-y divide-slate-100">
         @for (product of filteredProducts; track product.id) {
           <tr class="transition-colors hover:bg-blue-50/40">
-            <td>
-              <div class="flex items-center gap-3">
+            <td class="px-4 py-3 align-middle">
+              <div class="flex min-w-0 items-center gap-3">
                 @if (product.productImage && product.productImageContentType) {
                   <img
                     class="h-11 w-11 shrink-0 rounded-xl border border-slate-200 bg-white p-1 object-contain"
@@ -109,14 +156,14 @@
                   />
                 } @else {
                   <div
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xs text-slate-400"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200/70 bg-slate-100 text-xs font-medium text-slate-400"
                   >
                     N/A
                   </div>
                 }
 
                 <span
-                  class="max-w-[200px] truncate font-medium text-slate-800"
+                  class="max-w-[240px] truncate font-medium text-slate-800"
                   [title]="product.name"
                 >
                   {{ product.name }}
@@ -124,31 +171,35 @@
               </div>
             </td>
 
-            <td>{{ product.sku }}</td>
-
-            <td>
+            <td class="whitespace-nowrap px-4 py-3 align-middle">
               <button
                 type="button"
-                class="group inline-flex max-w-48 items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-semibold text-blue-700 transition hover:bg-blue-50 hover:text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                class="group inline-flex max-w-[200px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-50/80 px-2.5 py-1 text-left text-xs font-semibold text-[#0b4eb3] transition hover:bg-blue-100 hover:text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-300"
                 [title]="
                   'View product details for Legal ID: ' + (product.legalId || 'Not provided')
                 "
                 (click)="openProductDetails(product)"
               >
-                <span class="max-w-40 break-all">{{ product.legalId || 'Not provided' }}</span>
-                <span aria-hidden="true" class="text-xs">↗</span>
+                <span class="truncate">{{ product.legalId || 'Not provided' }}</span>
+                <span aria-hidden="true" class="shrink-0 text-[11px]">↗</span>
               </button>
             </td>
 
-            <td>{{ product.category }}</td>
+            <td class="px-4 py-3 align-middle text-sm text-slate-700">
+              {{ product.category }}
+            </td>
 
-            <td class="whitespace-nowrap font-medium">Rs. {{ product.price | number: '1.0-2' }}</td>
+            <td
+              class="whitespace-nowrap px-4 py-3 align-middle text-sm font-semibold tabular-nums text-slate-800"
+            >
+              Rs. {{ product.price | number: '1.0-2' }}
+            </td>
 
-            <td>
+            <td class="whitespace-nowrap px-4 py-3 align-middle">
               <span
-                class="inline-block rounded-full px-3 py-1 text-xs font-medium"
-                [class.bg-green-100]="product.status === 'Active'"
-                [class.text-green-700]="product.status === 'Active'"
+                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                [class.bg-emerald-100]="product.status === 'Active'"
+                [class.text-emerald-700]="product.status === 'Active'"
                 [class.bg-slate-100]="product.status === 'Inactive'"
                 [class.text-slate-600]="product.status === 'Inactive'"
               >
@@ -156,13 +207,25 @@
               </span>
             </td>
 
-            <td>
-              <div class="flex flex-wrap gap-2">
-                <button class="btn-secondary" type="button" (click)="openEditForm(product)">
+            <td class="whitespace-nowrap px-4 py-3 text-right align-middle">
+              <div class="inline-flex flex-nowrap items-center justify-end gap-1.5">
+                <button
+                  class="btn-secondary !inline-flex !items-center !whitespace-nowrap !px-2.5 !py-1 !text-xs !font-medium"
+                  type="button"
+                  [attr.aria-label]="'Edit ' + product.name"
+                  (click)="openEditForm(product)"
+                >
                   Edit
                 </button>
 
-                <button class="btn-secondary" type="button" (click)="toggleStatus(product)">
+                <button
+                  class="btn-secondary !inline-flex !items-center !whitespace-nowrap !px-2.5 !py-1 !text-xs !font-medium"
+                  type="button"
+                  [attr.aria-label]="
+                    (product.status === 'Active' ? 'Deactivate ' : 'Activate ') + product.name
+                  "
+                  (click)="toggleStatus(product)"
+                >
                   {{ product.status === 'Active' ? 'Deactivate' : 'Activate' }}
                 </button>
               </div>
@@ -170,8 +233,9 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="7" class="py-10 text-center text-slate-500">
-              No products found. Try changing your search or filters.
+            <td colspan="6" class="px-5 py-12 text-center">
+              <p class="text-sm font-medium text-slate-700">No products found</p>
+              <p class="mt-1 text-xs text-slate-500">Try changing your search or filters.</p>
             </td>
           </tr>
         }
@@ -179,11 +243,14 @@
     </table>
   </div>
 
-  <!-- Mobile Product Cards -->
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:hidden">
+  <!-- Mobile / Tablet Product Cards (Only inner cards container scrolls vertically) -->
+  <div
+    class="grid max-h-[520px] grid-cols-1 gap-4 overflow-y-auto pr-1 sm:grid-cols-2 md:hidden"
+    aria-label="Products list"
+  >
     @for (product of filteredProducts; track product.id) {
-      <div
-        class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md"
+      <article
+        class="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md"
       >
         <div class="flex items-start gap-3">
           @if (product.productImage && product.productImageContentType) {
@@ -194,59 +261,76 @@
             />
           } @else {
             <div
-              class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xs text-slate-400"
+              class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-slate-200/70 bg-slate-100 text-xs font-medium text-slate-400"
             >
               No image
             </div>
           }
 
           <div class="min-w-0 flex-1">
-            <h3 class="mt-1 break-words font-semibold text-slate-800">
+            <p class="text-xs font-medium text-slate-500">{{ product.category }}</p>
+            <h2 class="mt-0.5 break-words font-semibold text-slate-800">
               {{ product.name }}
-            </h3>
-
-            <p class="mt-1 break-all text-xs text-slate-500">SKU: {{ product.sku }}</p>
+            </h2>
 
             <button
               type="button"
-              class="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 text-left text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
+              class="mt-2 inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-50 px-2.5 py-1 text-left text-xs font-semibold text-[#0b4eb3] transition hover:bg-blue-100"
+              [title]="'Legal ID: ' + (product.legalId || 'Not provided')"
               (click)="openProductDetails(product)"
             >
-              <span class="break-all">Legal ID: {{ product.legalId || 'Not provided' }}</span>
+              <span class="truncate">Legal ID: {{ product.legalId || 'Not provided' }}</span>
               <span aria-hidden="true" class="shrink-0">↗</span>
             </button>
 
-            <p class="mt-2 font-semibold text-slate-800">
+            <p class="mt-2 text-base font-bold tabular-nums text-slate-900">
               Rs. {{ product.price | number: '1.0-2' }}
             </p>
           </div>
         </div>
 
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div
+          class="mt-4 flex flex-nowrap items-center justify-between gap-2 border-t border-slate-100 pt-3"
+        >
           <span
-            class="rounded-full px-3 py-1 text-xs font-medium"
-            [class.bg-green-100]="product.status === 'Active'"
-            [class.text-green-700]="product.status === 'Active'"
+            class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+            [class.bg-emerald-100]="product.status === 'Active'"
+            [class.text-emerald-700]="product.status === 'Active'"
             [class.bg-slate-100]="product.status === 'Inactive'"
             [class.text-slate-600]="product.status === 'Inactive'"
           >
             {{ product.status }}
           </span>
 
-          <div class="flex flex-wrap gap-2">
-            <button class="btn-secondary" type="button" (click)="openEditForm(product)">
+          <div class="inline-flex flex-nowrap items-center gap-1.5">
+            <button
+              class="btn-secondary !inline-flex !items-center !whitespace-nowrap !px-2.5 !py-1 !text-xs !font-medium"
+              type="button"
+              [attr.aria-label]="'Edit ' + product.name"
+              (click)="openEditForm(product)"
+            >
               Edit
             </button>
-            <button class="btn-secondary" type="button" (click)="toggleStatus(product)">
+            <button
+              class="btn-secondary !inline-flex !items-center !whitespace-nowrap !px-2.5 !py-1 !text-xs !font-medium"
+              type="button"
+              [attr.aria-label]="
+                (product.status === 'Active' ? 'Deactivate ' : 'Activate ') + product.name
+              "
+              (click)="toggleStatus(product)"
+            >
               {{ product.status === 'Active' ? 'Deactivate' : 'Activate' }}
             </button>
           </div>
         </div>
-      </div>
+      </article>
     } @empty {
-      <p class="col-span-full py-8 text-center text-slate-500">
-        No products found. Try changing your search or filters.
-      </p>
+      <div
+        class="col-span-full rounded-2xl border border-slate-200 bg-white px-5 py-10 text-center"
+      >
+        <p class="text-sm font-medium text-slate-700">No products found</p>
+        <p class="mt-1 text-xs text-slate-500">Try changing your search or filters.</p>
+      </div>
     }
   </div>
 
@@ -257,7 +341,7 @@
       (click)="closeProductDetails()"
     >
       <section
-        class="relative flex max-h-[95dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[90dvh] sm:rounded-2xl"
+        class="relative flex max-h-[95dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[90dvh] sm:rounded-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="productDetailsTitle"
@@ -267,7 +351,7 @@
           class="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-7"
         >
           <div class="min-w-0">
-            <p class="text-xs font-semibold uppercase tracking-widest text-blue-600">
+            <p class="text-xs font-semibold uppercase tracking-widest text-[#0b4eb3]">
               Product Details
             </p>
             <h2
@@ -281,7 +365,7 @@
 
           <button
             type="button"
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl text-slate-500 hover:bg-slate-100"
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
             (click)="closeProductDetails()"
             aria-label="Close product details"
           >
@@ -304,7 +388,7 @@
                 />
               } @else {
                 <div class="text-center text-sm text-slate-400">
-                  <div class="mb-2 text-4xl">▧</div>
+                  <div class="mb-2 text-4xl" aria-hidden="true">▧</div>
                   No product image
                 </div>
               }
@@ -314,21 +398,21 @@
               <div class="flex flex-wrap items-center gap-3">
                 <span
                   class="rounded-full px-3 py-1 text-xs font-semibold"
-                  [class.bg-green-100]="product.status === 'Active'"
-                  [class.text-green-700]="product.status === 'Active'"
+                  [class.bg-emerald-100]="product.status === 'Active'"
+                  [class.text-emerald-700]="product.status === 'Active'"
                   [class.bg-slate-100]="product.status === 'Inactive'"
                   [class.text-slate-600]="product.status === 'Inactive'"
                 >
                   {{ product.status }}
                 </span>
-                <span class="text-sm text-slate-500">{{ product.category }}</span>
+                <span class="text-sm font-medium text-slate-500">{{ product.category }}</span>
               </div>
 
               <h3 class="mt-4 break-words text-2xl font-bold text-slate-900">
                 {{ product.name }}
               </h3>
 
-              <p class="mt-3 text-3xl font-bold text-blue-700">
+              <p class="mt-3 text-3xl font-bold tabular-nums text-[#0b4eb3]">
                 Rs. {{ product.price | number: '1.0-2' }}
               </p>
 
@@ -341,31 +425,28 @@
           <div class="mt-8">
             <h3 class="text-base font-bold text-slate-900">General Details</h3>
             <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div class="rounded-xl bg-slate-50 p-4">
-                <p class="text-xs font-medium text-slate-500">SKU</p>
-                <p class="mt-1 break-all font-semibold text-slate-800">{{ product.sku }}</p>
-              </div>
-
-              <div class="rounded-xl bg-slate-50 p-4">
+              <div class="rounded-xl border border-slate-200/70 bg-slate-50 p-4">
                 <p class="text-xs font-medium text-slate-500">Category</p>
-                <p class="mt-1 break-words font-semibold text-slate-800">{{ product.category }}</p>
+                <p class="mt-1 break-words font-semibold text-slate-800">
+                  {{ product.category }}
+                </p>
               </div>
 
-              <div class="rounded-xl bg-slate-50 p-4">
+              <div class="rounded-xl border border-slate-200/70 bg-slate-50 p-4">
                 <p class="text-xs font-medium text-slate-500">Legal ID</p>
                 <p class="mt-1 break-all font-semibold text-slate-800">
                   {{ product.legalId || 'Not provided' }}
                 </p>
               </div>
 
-              <div class="rounded-xl bg-slate-50 p-4">
+              <div class="rounded-xl border border-slate-200/70 bg-slate-50 p-4">
                 <p class="text-xs font-medium text-slate-500">Created On</p>
                 <p class="mt-1 break-words font-semibold text-slate-800">
                   {{ product.createdOn ? (product.createdOn | date: 'medium') : 'Not available' }}
                 </p>
               </div>
 
-              <div class="rounded-xl bg-slate-50 p-4">
+              <div class="rounded-xl border border-slate-200/70 bg-slate-50 p-4">
                 <p class="text-xs font-medium text-slate-500">Last Updated</p>
                 <p class="mt-1 break-words font-semibold text-slate-800">
                   {{ product.updatedOn ? (product.updatedOn | date: 'medium') : 'Not updated' }}
@@ -394,19 +475,26 @@
   <!-- Create / Edit Product Modal -->
   @if (showForm) {
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4"
+      class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      (click)="closeForm()"
     >
-      <div class="my-auto w-full max-w-xl rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
-        <div class="mb-6 flex items-center justify-between gap-4">
+      <div
+        class="my-auto w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="productFormTitle"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="mb-6 flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
-            <h2 class="text-xl font-bold text-slate-800">
+            <h2 id="productFormTitle" class="text-xl font-bold text-slate-800">
               {{ editingId === null ? 'Add Product' : 'Edit Product' }}
             </h2>
             <p class="mt-1 text-sm text-slate-500">Enter the product details below.</p>
           </div>
 
           <button
-            class="rounded-lg px-3 py-2 text-slate-500 hover:bg-slate-100"
+            class="rounded-lg px-3 py-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
             type="button"
             (click)="closeForm()"
             aria-label="Close form"
@@ -421,63 +509,75 @@
               <label class="form-label" for="productName">Product Name *</label>
               <input
                 id="productName"
-                class="form-input"
+                class="form-input w-full"
                 name="name"
+                #nameCtrl="ngModel"
                 [(ngModel)]="form.name"
                 required
                 maxlength="100"
                 placeholder="e.g. Wireless Mouse"
               />
-            </div>
-
-            <div>
-              <label class="form-label" for="productSku">SKU *</label>
-              <input
-                id="productSku"
-                class="form-input"
-                name="sku"
-                [(ngModel)]="form.sku"
-                required
-                maxlength="50"
-                placeholder="e.g. ELE-003"
-              />
+              @if (nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)) {
+                <small class="mt-1 block text-red-600">Product name is required.</small>
+              }
             </div>
 
             <div>
               <label class="form-label" for="productCategory">Category *</label>
               <select
                 id="productCategory"
-                class="form-input"
-                name="category"
-                [(ngModel)]="form.category"
+                class="form-input w-full"
+                name="categoryId"
+                #categoryCtrl="ngModel"
+                [(ngModel)]="form.categoryId"
                 required
+                [disabled]="categoriesLoading || categories.length === 0"
               >
-                <option value="">Select Category</option>
-                @for (category of categories; track category) {
-                  <option [value]="category">{{ category }}</option>
+                <option [ngValue]="null" disabled>
+                  {{ categoriesLoading ? 'Loading categories...' : 'Select Category' }}
+                </option>
+
+                @for (category of categories; track category.id) {
+                  <option [ngValue]="category.id">
+                    {{ category.name }}
+                  </option>
                 }
               </select>
+
+              @if (categoryCtrl.invalid && (categoryCtrl.dirty || categoryCtrl.touched)) {
+                <small class="mt-1 block text-red-600">Please select a category.</small>
+              }
+
+              @if (!categoriesLoading && categories.length === 0) {
+                <small class="mt-1 block text-red-600">
+                  No active categories available. Please create a category first.
+                </small>
+              }
             </div>
 
             <div>
               <label class="form-label" for="productPrice">Price (Rs.) *</label>
               <input
                 id="productPrice"
-                class="form-input"
+                class="form-input w-full"
                 type="number"
                 name="price"
+                #priceCtrl="ngModel"
                 [(ngModel)]="form.price"
                 required
                 min="0.01"
                 step="0.01"
               />
+              @if (priceCtrl.invalid && (priceCtrl.dirty || priceCtrl.touched)) {
+                <small class="mt-1 block text-red-600">Enter a valid price greater than 0.</small>
+              }
             </div>
 
-            <div class="md:col-span-2">
+            <div>
               <label class="form-label" for="legalId">Legal ID</label>
               <input
                 id="legalId"
-                class="form-input"
+                class="form-input w-full"
                 name="legalId"
                 [(ngModel)]="form.legalId"
                 maxlength="100"
@@ -489,7 +589,7 @@
               <label class="form-label" for="productDescription">Description</label>
               <textarea
                 id="productDescription"
-                class="form-input"
+                class="form-input w-full"
                 name="description"
                 [(ngModel)]="form.description"
                 rows="3"
@@ -502,12 +602,12 @@
               <label class="form-label" for="productImage">Product Image</label>
               <input
                 id="productImage"
-                class="form-input"
+                class="form-input w-full"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 (change)="onImageSelected($event)"
               />
-              <p class="mt-1 text-xs text-slate-500">
+              <p class="mt-1.5 text-xs text-slate-500">
                 Accepted formats: JPEG, PNG, WebP. Maximum size: 5 MB. When editing, leave this
                 empty to keep the current image.
               </p>
@@ -516,7 +616,7 @@
                 <div class="mt-3">
                   <p class="mb-2 text-sm font-medium text-slate-700">Image preview</p>
                   <img
-                    class="h-32 w-32 rounded-lg border border-slate-200 object-contain"
+                    class="h-32 w-32 rounded-lg border border-slate-200 bg-slate-50 p-1 object-contain"
                     [src]="imagePreview"
                     alt="Product image preview"
                   />
@@ -525,7 +625,7 @@
             </div>
           </div>
 
-          <div class="mt-6 flex flex-wrap justify-end gap-3">
+          <div class="mt-6 flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5">
             <button class="btn-secondary" type="button" (click)="closeForm()" [disabled]="saving">
               Cancel
             </button>

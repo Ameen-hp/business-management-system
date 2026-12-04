@@ -42,6 +42,24 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/admin/products/products').then((m) => m.ProductsComponent),
           },
+          // Supplies
+          {
+            path: 'supplies',
+            loadComponent: () =>
+              import('./features/admin/supplies/supply-list/supply-list').then((m) => m.SupplyList),
+          },
+          {
+            path: 'suppliers',
+            loadComponent: () =>
+              import('./features/admin/supplies/suppliers/suppliers').then((m) => m.SupplierList),
+          },
+          {
+            path: 'supplies/:id',
+            loadComponent: () =>
+              import('./features/admin/supplies/supply-details/supply-details').then(
+                (m) => m.SupplyDetails,
+              ),
+          },
           {
             path: 'inventory',
             loadComponent: () =>
@@ -113,6 +131,13 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/customer/invoices/invoices').then(
                 (m) => m.CustomerInvoicesComponent,
+              ),
+          },
+          {
+            path: 'tracking',
+            loadComponent: () =>
+              import('./features/customer/customer-order-tracker/customer-order-tracker').then(
+                (m) => m.CustomerOrderTracker,
               ),
           },
         ],

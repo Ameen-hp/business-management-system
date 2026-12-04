@@ -9,8 +9,15 @@ import { InvoiceApiResponse } from '../../../../shared/models/InvoiceApiResponse
 import { Payment } from '../../../../shared/models/Payments.model';
 import { LoginRequest, LoginResponse } from '../../../../shared/models/login.model';
 import { DashboardResponse } from '../../../../shared/models/dashboard.model';
-
-
+import { Category } from '../../../../shared/models/category.model';
+import { CaptchaResponse, CaptchaVerifyResponse } from '../../../../shared/models/captcha';
+import { SupplyReceiveRequest } from '../../../../shared/models/supply.model';
+import {
+  Supply,
+  SupplyRequest,
+  Supplier,
+  SupplierRequest,
+} from '../../../../shared/models/supply.model';
 import {
   Shipment,
   EligibleShipmentOrder,
@@ -49,11 +56,17 @@ export class ApiService {
   private inventoryUrl = `${environment.apiUrl}/inventory`;
   private orderUrl = `${environment.apiUrl}/orders`;
   private invoicesUrl = `${environment.apiUrl}/invoices`;
-  private readonly shipmentUrl = `${environment.apiUrl}/api/v1/shipments`;
+  private readonly shipmentUrl = `${environment.apiUrl}/shipments`;
   private readonly paymentUrl = `${environment.apiUrl}/payments`;
   private loginUrl = `${environment.apiUrl}/auth/login`;
   private dashboardUrl = `${environment.apiUrl}/admin/dashboard`;
-  private readonly baseUrl = 'http://localhost:8081/api/v1';
+  private readonly baseUrl = 'http://localhost:8081/api/v1/admin';
+  private readonly categoriesUrl = `${environment.apiUrl}/categories`;
+  private readonly capchaChallenge = `${environment.apiUrl}/captcha/challenge`;
+  private readonly verifyCaptchaUrl = `${environment.apiUrl}/captcha/verify`;
+  private readonly suppliersUrl = 'http://localhost:8082/api/v1/suppliers';
+
+  private readonly suppliesUrl = 'http://localhost:8082/api/v1/supplies';
   // ==================== CUSTOMER METHODS ====================
 
   // Create customer
@@ -241,6 +254,9 @@ export class ApiService {
     return this.http.put<Shipment>(`${this.shipmentUrl}/${shipmentId}/status`, request);
   }
 
+  getMyShipments(): Observable<Shipment[]> {
+    return this.http.get<Shipment[]>(`${this.shipmentUrl}/my-shipments`);
+  }
   // Create Stripe checkout session
   createCheckoutSession(orderId: number): Observable<StripeCheckoutResponse> {
     return this.http.post<StripeCheckoutResponse>(`${this.orderUrl}/${orderId}/checkout`, {});
@@ -261,16 +277,121 @@ export class ApiService {
     return this.http.get<Payment[]>(`${this.paymentUrl}/order/${orderId}`);
   }
 
-
   loginApi(request: LoginRequest): Observable<LoginResponse> {
-  return this.http.post<LoginResponse>(this.loginUrl, request);
-}
+    return this.http.post<LoginResponse>(this.loginUrl, request);
+  }
 
-// Get dashboard data for admin
-getDashboardData(): Observable<DashboardResponse> {
-  return this.http.get<DashboardResponse>(
-    `${this.baseUrl}/admin/dashboard`
-  );
-}
+  // Get dashboard data for admin
+  getDashboardData(): Observable<DashboardResponse> {
+    return this.http.get<DashboardResponse>(`${this.dashboardUrl}`);
+  }
 
+  // ==================== CATEGORY METHODS ====================
+  getAllCategories(): Observable<Category[]> {
+    return this.http.get<Category[]>(this.categoriesUrl);
+  }
+
+  // Create category
+  createCategory(request: {
+    name: string;
+    description: string;
+    status: string;
+  }): Observable<Category> {
+    return this.http.post<Category>(this.categoriesUrl, request);
+  }
+
+  // Update category
+  updateCategory(
+    id: number,
+    request: {
+      name: string;
+      description: string;
+      status: string;
+    },
+  ): Observable<Category> {
+    return this.http.put<Category>(`${this.categoriesUrl}/${id}`, request);
+  }
+
+  // Update category status
+  updateCategoryStatus(id: number, status: string): Observable<Category> {
+    return this.http.patch<Category>(`${this.categoriesUrl}/${id}/status`, null, {
+      params: { status },
+    });
+  }
+
+  // Delete category
+  deleteCategory(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.categoriesUrl}/${id}`);
+  }
+
+  // captcha
+  // Captcha
+
+  getCaptchaChallenge() {
+    return this.http.get<CaptchaResponse>(`${this.capchaChallenge}`);
+  }
+
+  verifyCaptcha(challengeId: string, answer: string) {
+    return this.http.post<CaptchaVerifyResponse>(`${this.verifyCaptchaUrl}`, {
+      challengeId,
+      answer,
+    });
+  }
+
+  // ==================== SUPPLIERS ====================
+
+  getSuppliers(): Observable<Supplier[]> {
+    return this.http.get<Supplier[]>(this.suppliersUrl);
+  }
+  getSupplierById(id: number): Observable<Supplier> {
+    return this.http.get<Supplier>(`${this.suppliersUrl}/${id}`);
+  }
+
+  createSupplier(request: SupplierRequest): Observable<Supplier> {
+    return this.http.post<Supplier>(this.suppliersUrl, request);
+  }
+
+  updateSupplier(id: number, request: SupplierRequest): Observable<Supplier> {
+    return this.http.put<Supplier>(`${this.suppliersUrl}/update/${id}`, request);
+  }
+
+  updateSupplierStatus(id: number, status: 'Active' | 'Inactive'): Observable<Supplier> {
+    return this.http.patch<Supplier>(`${this.suppliersUrl}/${id}/status`, null, {
+      params: { status },
+    });
+  }
+
+  // ==================== SUPPLIES ====================
+
+  getSupplies(): Observable<Supply[]> {
+    return this.http.get<Supply[]>(this.suppliesUrl);
+  }
+
+  getSupplyById(id: number): Observable<Supply> {
+    return this.http.get<Supply>(`${this.suppliesUrl}/${id}`);
+  }
+
+  createSupply(request: SupplyRequest): Observable<Supply> {
+    return this.http.post<Supply>(this.suppliesUrl, request);
+  }
+
+  updateDraftSupply(id: number, request: SupplyRequest): Observable<Supply> {
+    return this.http.put<Supply>(`${this.suppliesUrl}/${id}`, request);
+  }
+
+  orderSupply(id: number): Observable<Supply> {
+    return this.http.post<Supply>(`${this.suppliesUrl}/${id}/order`, {});
+  }
+
+  deleteSupply(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.suppliesUrl}/${id}`);
+  }
+
+  cancelSupply(id: number): Observable<Supply> {
+    return this.http.post<Supply>(`${this.suppliesUrl}/${id}/cancel`, {});
+  }
+
+  receiveSupply(id: number): Observable<Supply> {
+    return this.http.post<Supply>(`${this.suppliesUrl}/${id}/receive`, {});
+  }
 }

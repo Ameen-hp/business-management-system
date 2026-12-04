@@ -12,9 +12,9 @@ public class ProductRequestDto {
 
     private String name;
 
-    private String sku;
+  
 
-    private String category;
+    private Long categoryId;
 
     private BigDecimal price;
 
@@ -34,23 +34,17 @@ public class ProductRequestDto {
         this.name = name;
     }
 
-    public String getSku() {
-        return sku;
-    }
 
-    public void setSku(String sku) {
-        this.sku = sku;
-    }
 
-    public String getCategory() {
-        return category;
-    }
+    public Long getCategoryId() {
+		return categoryId;
+	}
 
-    public void setCategory(String category) {
-        this.category = category;
-    }
+	public void setCategoryId(Long categoryId) {
+		this.categoryId = categoryId;
+	}
 
-    public BigDecimal getPrice() {
+	public BigDecimal getPrice() {
         return price;
     }
 

@@ -55,8 +55,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
         	Long customerId = jwtService.extractCustomerId(token);
 
-            if (customerId != null &&
-                    SecurityContextHolder.getContext().getAuthentication() == null) {
+        	if (customerId != null &&
+        	        jwtService.isTokenValid(token, customerId) &&
+        	        SecurityContextHolder.getContext().getAuthentication() == null) {
 
             	CustomerEntity customer = customerRepository
             	        .findById(customerId)
@@ -68,6 +69,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     boolean isAdmin = ADMIN_EMAIL.equalsIgnoreCase(
                             customer.getEmail()
                     );
+                    
 
                     String authority = isAdmin
                             ? "ROLE_ADMIN"
