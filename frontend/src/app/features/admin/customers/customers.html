@@ -208,18 +208,20 @@
         </div>
 
         <!-- SUBMIT -->
+
+        
         <div class="w-full min-w-0 border-t border-slate-100 pt-3 lg:pt-3">
 
-          <div class="flex w-full justify-center lg:justify-end">
-            <button
-              type="submit"
-              class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-950/25 transition hover:from-slate-900 hover:via-blue-900 hover:to-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:from-slate-300 disabled:via-slate-300 disabled:to-slate-300 disabled:opacity-50 disabled:shadow-none lg:w-auto lg:min-w-[240px] lg:py-2.5"
-              [disabled]="customerForm.invalid || form.password !== form.confirmPassword"
-            >
-              Submit Registration
-              <span>→</span>
-            </button>
-          </div>
+       <div class="flex w-full justify-center lg:justify-end">
+  <button
+    type="submit"
+    class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-950/25 transition hover:from-slate-900 hover:via-blue-900 hover:to-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:from-slate-300 disabled:via-slate-300 disabled:to-slate-300 disabled:opacity-50 disabled:shadow-none lg:w-auto lg:min-w-[240px] lg:py-2.5"
+    [disabled]="loading || customerForm.invalid || form.password !== form.confirmPassword"
+  >
+    <span>{{ loading ? 'Submitting...' : 'Submit Registration' }}</span>
+    <span *ngIf="!loading">→</span>
+  </button>
+</div>
 
           <p class="mt-3 text-center text-xs text-slate-500 sm:text-sm lg:mt-2.5 lg:text-xs">
             Already registered?

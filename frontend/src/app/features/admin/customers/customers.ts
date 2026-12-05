@@ -91,6 +91,7 @@ form = {
           this.resetForm();
 
           this.notification.showSuccess('registration successfull!');
+          this.router.navigate(['/login']);
 
           this.cdr.markForCheck();
         },
