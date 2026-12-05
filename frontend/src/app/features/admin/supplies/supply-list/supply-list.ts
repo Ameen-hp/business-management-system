@@ -138,6 +138,8 @@ export class SupplyList implements OnInit {
     this.showCreateModal = true;
     this.loadProducts();
 
+  this.generateSupplyNumber();
+
     this.cdr.markForCheck();
   }
 
@@ -361,4 +363,18 @@ export class SupplyList implements OnInit {
       ),
     );
   }
+
+generateSupplyNumber(): void {
+  const numbers = this.supplies
+    .map(supply => supply.supplyNumber)
+    .filter(number => number?.startsWith('SPLY-'))
+    .map(number => Number(number.substring(5)))
+    .filter(number => Number.isFinite(number));
+
+  const highestNumber = numbers.length > 0 ? Math.max(...numbers) : 0;
+
+  this.supplyNumber = `SPLY-${String(highestNumber + 1).padStart(3, '0')}`;
+}
+
+  
 }

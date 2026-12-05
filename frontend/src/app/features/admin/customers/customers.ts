@@ -12,6 +12,7 @@ import { ApiService } from '../../../core/guards/interceptors/services/api.servi
 import { CustomerRequest, CustomerResponse } from '../../../shared/models/customer.model';
 import { CommonModule } from '@angular/common';
 import {NotificationService} from "../../../core/guards/interceptors/services/notification.service"
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-customers',
   standalone: true,
@@ -24,7 +25,8 @@ export class CustomersComponent {
   constructor(
     private apiService: ApiService,
     private cdr: ChangeDetectorRef,
-    private notification: NotificationService
+    private notification: NotificationService,
+    private router:Router
   ) {}
 
   loading = false;
@@ -88,7 +90,7 @@ form = {
           this.submitted = true;
           this.resetForm();
 
-          this.notification.showSuccess('Your customer account has been registered successfully.');
+          this.notification.showSuccess('registration successfull!');
 
           this.cdr.markForCheck();
         },
@@ -119,4 +121,8 @@ form = {
   }
 
   currentYear = new Date().getFullYear();
+
+  redirectOnLogin():void {
+    this.router.navigate(['/login']);
+  }
 }

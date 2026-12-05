@@ -32,7 +32,9 @@ public class CustomerEntity {
 
     @Column(length = 255)
     private String address;
-
+ 
+    @Column(length=1)
+    private String recordStatus;
     
     private Boolean active = true;
 
@@ -86,6 +88,15 @@ public class CustomerEntity {
 
 	public void setAddress(String address) {
 		this.address = address;
+	}
+
+	
+	public String getRecordStatus() {
+		return recordStatus;
+	}
+
+	public void setRecordStatus(String recordStatus) {
+		this.recordStatus = recordStatus;
 	}
 
 	public Boolean getActive() {

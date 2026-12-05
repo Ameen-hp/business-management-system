@@ -30,14 +30,14 @@
     <div class="app-card">
       <p class="text-sm text-slate-500">Total Invoiced</p>
       <h2 class="mt-2 text-2xl font-bold text-slate-800">
-        Rs. {{ totalInvoiced | number: '1.0-2' }}
+        $. {{ totalInvoiced | number: '1.0-2' }}
       </h2>
     </div>
 
     <div class="app-card">
       <p class="text-sm text-slate-500">Outstanding Balance</p>
       <h2 class="mt-2 text-2xl font-bold text-amber-600">
-        Rs. {{ totalOutstanding | number: '1.0-2' }}
+        $. {{ totalOutstanding | number: '1.0-2' }}
       </h2>
     </div>
 
@@ -140,11 +140,11 @@
               </td>
 
               <td class="whitespace-nowrap font-medium">
-                Rs. {{ getInvoiceTotal(invoice) | number: '1.0-2' }}
+                $. {{ getInvoiceTotal(invoice) | number: '1.0-2' }}
               </td>
 
               <td class="whitespace-nowrap font-medium">
-                Rs. {{ getBalance(invoice) | number: '1.0-2' }}
+                $. {{ getBalance(invoice) | number: '1.0-2' }}
               </td>
 
               <td>
@@ -266,13 +266,13 @@
             <div class="flex justify-between gap-4">
               <span class="text-slate-500">Invoice Total</span>
               <span class="font-semibold">
-                Rs. {{ getInvoiceTotal(invoice) | number: '1.0-2' }}
+                $. {{ getInvoiceTotal(invoice) | number: '1.0-2' }}
               </span>
             </div>
 
             <div class="flex justify-between gap-4">
               <span class="text-slate-500">Amount Paid</span>
-              <span> Rs. {{ invoice.amountPaid | number: '1.0-2' }} </span>
+              <span> $. {{ invoice.amountPaid | number: '1.0-2' }} </span>
             </div>
 
             <div class="flex justify-between gap-4 border-t pt-3">

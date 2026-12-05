@@ -17,6 +17,8 @@ public class CustomerRequestDto {
     private String password;
 
     private String address;
+    
+    private String recordStatus;
 
 	public String getFullName() {
 		return fullName;
@@ -57,5 +59,14 @@ public class CustomerRequestDto {
 	public void setAddress(String address) {
 		this.address = address;
 	}
+
+	public String getRecordStatus() {
+		return recordStatus;
+	}
+
+	public void setRecordStatus(String recordStatus) {
+		this.recordStatus = recordStatus;
+	}
     
+	
 }

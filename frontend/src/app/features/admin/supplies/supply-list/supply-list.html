@@ -382,16 +382,17 @@
             <label for="supplyNumber" class="mb-1.5 block text-sm font-semibold text-slate-700">
               Supply Number *
             </label>
-            <input
-              id="supplyNumber"
-              type="text"
-              [(ngModel)]="supplyNumber"
-              name="supplyNumber"
-              required
-              maxlength="50"
-              placeholder="Enter supply number"
-              class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 outline-none transition focus:border-[#0b4eb3]"
-            />
+           <input
+  id="supplyNumber"
+  type="text"
+  [(ngModel)]="supplyNumber"
+  name="supplyNumber"
+  required
+  maxlength="50"
+  readonly
+  placeholder="Generating supply number..."
+  class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#0b4eb3] read-only:cursor-not-allowed"
+/>
           </div>
 
           <!-- Supplier -->

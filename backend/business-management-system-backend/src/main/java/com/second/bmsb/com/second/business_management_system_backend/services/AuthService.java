@@ -47,7 +47,10 @@ public class AuthService {
 
             throw new BadCredentialsException("Invalid email or password");
         }
-
+        
+        if (!"A".equals(customer.getRecordStatus())) {
+            throw new BadCredentialsException("Not Approved");
+        }
         if (!Boolean.TRUE.equals(customer.getActive())) {
             throw new DisabledException("Your account is inactive");
         }

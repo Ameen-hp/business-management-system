@@ -40,12 +40,21 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/v1/auth/**").permitAll()
-                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-                .requestMatchers("/api/v1/captcha/**").permitAll()
-                
-                .anyRequest().authenticated()
-            )
+
+            	    .requestMatchers("/api/v1/auth/**").permitAll()
+
+            	    .requestMatchers("/api/v1/captcha/**").permitAll()
+
+            	    // Public customer registration
+            	    .requestMatchers("/api/v1/customer/register").permitAll()
+            	    .requestMatchers("/api/v1/customers").permitAll()
+
+            	    // Admin-only endpoints
+            	    .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+
+            	    .anyRequest().authenticated()
+
+            	)
 
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())

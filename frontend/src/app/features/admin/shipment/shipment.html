@@ -255,29 +255,32 @@
                 </p>
               </div>
 
-              <div>
-                <label for="orderId" class="form-label">Order *</label>
-                <select
-                  id="orderId"
-                  name="orderId"
-                  class="form-input"
-                  required
-                  [(ngModel)]="newShipment.orderId"
-                >
-                  <option [ngValue]="0" disabled>Select an order</option>
-                  @for (order of availableOrders; track order.id) {
-                    <option [ngValue]="order.id">
-                      {{ order.orderNumber }} —
-                      {{ order.customerName || 'Customer #' + (order.customerId ?? 'N/A') }} —
-                      {{
-                        order.totalAmount != null
-                          ? (order.totalAmount | currency: 'PKR ')
-                          : 'Total unavailable'
-                      }}
-                    </option>
-                  }
-                </select>
-              </div>
+             <div>
+  <label for="orderId" class="form-label">Order *</label>
+
+  <select
+    id="orderId"
+    name="orderId"
+    class="form-input"
+    required
+    [(ngModel)]="newShipment.orderId"
+    (ngModelChange)="onOrderChange()"
+  >
+    <option [ngValue]="0" disabled>Select an order</option>
+
+    @for (order of availableOrders; track order.id) {
+      <option [ngValue]="order.id">
+        {{ order.orderNumber }} —
+        {{ order.customerName || 'Customer #' + (order.customerId ?? 'N/A') }} —
+        {{
+          order.totalAmount != null
+            ? (order.totalAmount | currency: 'USD ')
+            : 'Total unavailable'
+        }}
+      </option>
+    }
+  </select>
+</div>
             </section>
 
             <!-- Step 2: Selected order summary -->
@@ -439,45 +442,59 @@
                 </p>
               </div>
 
-              <div>
-                <label for="deliveryAddress" class="form-label">Delivery Address *</label>
-                <textarea
-                  id="deliveryAddress"
-                  name="deliveryAddress"
-                  class="form-input"
-                  rows="3"
-                  required
-                  [(ngModel)]="newShipment.deliveryAddress"
-                  placeholder="House, street, area, city and postal code"
-                ></textarea>
-              </div>
+           <div>
+  <label for="deliveryAddress" class="form-label">
+    Delivery Address *
+  </label>
+
+  <textarea
+    id="deliveryAddress"
+    name="deliveryAddress"
+    class="form-input"
+    rows="3"
+    required
+    [(ngModel)]="newShipment.deliveryAddress"
+    placeholder="House, street, area, city and postal code"
+  ></textarea>
+</div>
 
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label for="courier" class="form-label">Courier Service *</label>
-                  <input
-                    id="courier"
-                    name="courier"
-                    type="text"
-                    class="form-input"
-                    required
-                    [(ngModel)]="newShipment.courier"
-                    placeholder="e.g. TCS, Leopards Courier"
-                  />
-                </div>
+  <!-- Courier Service -->
+  <div>
+    <label for="courier" class="form-label">Courier Service *</label>
 
-                <div>
-                  <label for="trackingNumber" class="form-label">Tracking Number</label>
-                  <input
-                    id="trackingNumber"
-                    name="trackingNumber"
-                    type="text"
-                    class="form-input"
-                    [(ngModel)]="newShipment.trackingNumber"
-                    placeholder="Enter courier tracking number"
-                  />
-                </div>
-              </div>
+    <select
+      id="courier"
+      name="courier"
+      class="form-input"
+      required
+      [(ngModel)]="newShipment.courier"
+    >
+      <option value="" disabled>Select courier service</option>
+
+      @for (courier of courierServices; track courier) {
+        <option [value]="courier">
+          {{ courier }}
+        </option>
+      }
+    </select>
+  </div>
+
+  <!-- Tracking Number -->
+  <div>
+    <label for="trackingNumber" class="form-label">Tracking Number</label>
+
+    <input
+      id="trackingNumber"
+      name="trackingNumber"
+      type="text"
+      class="form-input"
+      [(ngModel)]="newShipment.trackingNumber"
+      placeholder="Generating tracking number..."
+      readonly
+    />
+  </div>
+</div>
             </section>
 
             <!-- Step 4: Shipment schedule -->

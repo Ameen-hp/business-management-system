@@ -193,12 +193,15 @@ export class ShipmentsComponent implements OnInit {
       )
       .subscribe({
         next: (customer) => {
-          this.currentCustomer = customer;
+  this.currentCustomer = customer;
 
-          console.log('Customer information loaded:', customer);
+  // Automatically populate delivery address
+  this.newShipment.deliveryAddress = customer.address || '';
 
-          this.cdr.markForCheck();
-        },
+  console.log('Customer information loaded:', customer);
+
+  this.cdr.markForCheck();
+},
 
         error: (error: HttpErrorResponse) => {
           this.currentCustomer = null;
@@ -212,18 +215,23 @@ export class ShipmentsComponent implements OnInit {
       });
   }
 
-  onOrderChange(orderId: number): void {
-    this.newShipment.orderId = Number(orderId) || 0;
+ onOrderChange(): void {
+  const order = this.selectedOrder;
 
-    this.currentCustomer = null;
+  console.log('Selected order:', order);
 
-    // Fetch customer using the selected order's customer ID
-    const selectedOrder = this.selectedOrder;
+  this.currentCustomer = null;
+  this.newShipment.deliveryAddress = '';
 
-    if (selectedOrder) {
-      this.getCustomerData(selectedOrder.customerId);
-    }
+  if (!order?.customerId) {
+    console.warn('Customer ID is missing for selected order');
+    return;
   }
+
+  console.log('Fetching customer ID:', order.customerId);
+
+  this.getCustomerData(order.customerId);
+}
   // ==============================
   // LOAD ELIGIBLE ORDERS
   // ==============================
@@ -329,10 +337,12 @@ export class ShipmentsComponent implements OnInit {
     this.successMessage = '';
 
     this.showCreateForm = true;
-
+    this.generateTrackingNumber();
     this.loadEligibleOrders();
-
+    console.log("get customer order id ",this.selectedOrder?.customerId);
+    this.getCustomerData(this.selectedOrder?.customerId ?? null);
     this.cdr.markForCheck();
+    
   }
 
   closeCreateForm(): void {
@@ -349,9 +359,11 @@ export class ShipmentsComponent implements OnInit {
   // SELECTED ORDER
   // ==============================
 
-  get selectedOrder(): EligibleShipmentOrder | undefined {
-    return this.availableOrders.find((order) => order.id === Number(this.newShipment.orderId));
-  }
+get selectedOrder(): EligibleShipmentOrder | undefined {
+  return this.availableOrders.find(
+    (order) => order.id === Number(this.newShipment.orderId)
+  );
+}
 
   // ==============================
   // CREATE SHIPMENT
@@ -639,4 +651,38 @@ export class ShipmentsComponent implements OnInit {
     this.selectedShipment = shipment;
     this.showDetailsModal = true;
   }
+
+
+generateTrackingNumber(): void {
+  const prefix = 'TRK-';
+
+  const existingNumbers = this.shipments
+    .map(s => s.trackingNumber)
+    .filter((num): num is string =>
+      typeof num === 'string' && num.startsWith(prefix)
+    )
+    .map(num => parseInt(num.replace(prefix, ''), 10))
+    .filter(num => !isNaN(num));
+
+  const nextNumber = existingNumbers.length > 0
+    ? Math.max(...existingNumbers) + 1
+    : 1;
+
+  this.newShipment.trackingNumber =
+    `${prefix}${String(nextNumber).padStart(3, '0')}`;
+}
+
+courierServices: string[] = [
+  'TCS',
+  'Leopards Courier',
+  'M&P Courier',
+  'Pakistan Post',
+  'Trax',
+  'BlueEX',
+  'Call Courier',
+  'PostEx',
+  'DHL',
+  'FedEx',
+];
+  
 }

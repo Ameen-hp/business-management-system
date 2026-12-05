@@ -246,7 +246,7 @@
         </span>
       </div>
       <h2 class="mt-4 break-words text-2xl font-bold tracking-tight text-indigo-700 sm:text-3xl">
-        Rs. {{ totalStockValue | number: '1.0-2' }}
+        $. {{ totalStockValue | number: '1.0-2' }}
       </h2>
       <p class="mt-1 text-xs text-slate-400">Quantity × unit cost</p>
     </div>
@@ -351,10 +351,10 @@
               <td class="px-5 py-4 font-bold text-slate-800">{{ item.quantity }}</td>
               <td class="px-5 py-4 text-slate-600">{{ item.reorderLevel }}</td>
               <td class="whitespace-nowrap px-5 py-4 text-slate-600">
-                Rs. {{ item.unitCost | number: '1.0-2' }}
+                $. {{ item.unitCost | number: '1.0-2' }}
               </td>
               <td class="whitespace-nowrap px-5 py-4 font-semibold text-slate-800">
-                Rs. {{ item.stockValue | number: '1.0-2' }}
+                $. {{ item.stockValue | number: '1.0-2' }}
               </td>
 
               <td class="px-5 py-4">
@@ -525,7 +525,7 @@
             </div>
 
             <div>
-              <label class="form-label" for="openingUnitCost">Unit Cost (Rs.) *</label>
+              <label class="form-label" for="openingUnitCost">Unit Cost ($.) *</label>
               <input
                 id="openingUnitCost"
                 class="form-input w-full"

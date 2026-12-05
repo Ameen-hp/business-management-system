@@ -5,6 +5,10 @@ import com.second.bmsb.com.second.business_management_system_backend.dtos.Custom
 import com.second.bmsb.com.second.business_management_system_backend.entities.CustomerEntity;
 import com.second.bmsb.com.second.business_management_system_backend.exceptions.*;
 import com.second.bmsb.com.second.business_management_system_backend.repositories.CustomerRepository;
+import com.second.bmsb.com.second.business_management_system_backend.services.CustomerApprovedEmailService;
+
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import lombok.Builder;
 
 import org.slf4j.Logger;
@@ -13,6 +17,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 
 import java.util.List;
 
@@ -24,12 +29,14 @@ public class CustomerService {
 
     private final CustomerRepository customerRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CustomerApprovedEmailService customerApprovedEmailService;
 
     public CustomerService(
             CustomerRepository customerRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,CustomerApprovedEmailService customerApprovedEmailService) {
         this.customerRepository = customerRepository;
         this.passwordEncoder = passwordEncoder;
+        this.customerApprovedEmailService = customerApprovedEmailService;
     }
 
     // Create customer
@@ -67,6 +74,7 @@ public class CustomerService {
             customer.setPassword(
                     passwordEncoder.encode(request.getPassword()));
             customer.setActive(true);
+            customer.setRecordStatus("I");
 
             CustomerEntity savedCustomer =
                     customerRepository.save(customer);
@@ -217,7 +225,40 @@ public class CustomerService {
             throw new DataSaveException("Unable to delete customer");
         }
     }
-
+    
+    
+//    get all the pending customers 
+    
+    public List <CustomerResponseDto> getAllCustmers(String status){
+        List<CustomerEntity>  response =  customerRepository.findByRecordStatus(status);
+        return response.stream().map(this::mapToResponse).toList();
+        
+    }
+    
+    
+    public String setCustomerStatus(String status,Long customerId) {
+    	
+    	 
+    	 CustomerEntity response = customerRepository.findById(customerId)
+                                  .orElseThrow(() -> new BusinessException("customer not found "+(customerId)))	;	
+    	 
+    	response.setRecordStatus("A");
+    	customerRepository.save(response);
+    	customerApprovedEmailService.sendEmail(
+    	        response.getEmail(),
+    	        "Customer Account Approved",
+    	        "Dear " + response.getFullName() + ",\n\n"
+    	        + "Congratulations! Your customer account has been approved.\n\n"
+    	        + "You can now log in using your registered email address "
+    	        + "and the password you created during registration.\n\n"
+    	        + "Regards,\n"
+    	        + "Administration Team"
+    	);
+    	return "Customer Approved";
+    			 
+    }
+    
+    
     private CustomerResponseDto mapToResponse(CustomerEntity customer) {
         CustomerResponseDto response = new CustomerResponseDto();
 
@@ -229,7 +270,12 @@ public class CustomerService {
         response.setActive(customer.getActive());
         response.setCreatedOn(customer.getCreatedOn());
         response.setUpdatedOn(customer.getUpdatedOn());
+        response.setRecordStatus(customer.getRecordStatus());
 
         return response;
     }
+    
+    
+    
+    
 }

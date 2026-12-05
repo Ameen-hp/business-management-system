@@ -74,4 +74,22 @@ public class CustomerController {
 
         return ResponseEntity.noContent().build();
     }
+    
+    @GetMapping("/requests/{status}")
+    public List <CustomerResponseDto> getCustomerRequests(@PathVariable String status){
+    	 return customerService.getAllCustmers(status);
+    }
+    
+    
+//    change record status of customer
+    
+    @PatchMapping("/requests/approve/{id}")
+    public ResponseEntity<String> changeCustomerStatus(
+            @PathVariable Long id,
+            @RequestBody String status) {
+
+        return ResponseEntity.ok(
+            customerService.setCustomerStatus(status, id)
+        );
+    }
 }

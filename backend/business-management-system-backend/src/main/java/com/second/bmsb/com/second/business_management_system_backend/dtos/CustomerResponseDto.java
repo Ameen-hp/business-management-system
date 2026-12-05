@@ -19,6 +19,8 @@ public class CustomerResponseDto {
     private String address;
     private Boolean active;
     private LocalDateTime createdOn;
+    private LocalDateTime updatedOn;
+    private String recordStatus;
     public Long getId() {
 		return id;
 	}
@@ -67,5 +69,12 @@ public class CustomerResponseDto {
 	public void setUpdatedOn(LocalDateTime updatedOn) {
 		this.updatedOn = updatedOn;
 	}
-	private LocalDateTime updatedOn;
+	public String getRecordStatus() {
+		return recordStatus;
+	}
+	public void setRecordStatus(String recordStatus) {
+		this.recordStatus = recordStatus;
+	}
+	
+	
 }

@@ -102,13 +102,16 @@ export class SupplierList implements OnInit {
   }
 
   openCreateModal(): void {
-    this.isEditMode = false;
-    this.editingSupplierId = null;
-    this.supplierForm = this.emptyForm();
-    this.formErrorMessage = '';
-    this.showModal = true;
-    this.cdr.markForCheck();
-  }
+  this.isEditMode = false;
+  this.editingSupplierId = null;
+  this.supplierForm = this.emptyForm();
+  this.formErrorMessage = '';
+
+  this.generateSupplierCode();
+
+  this.showModal = true;
+  this.cdr.markForCheck();
+}
 
   openEditModal(supplier: Supplier): void {
     this.isEditMode = true;
@@ -222,4 +225,17 @@ export class SupplierList implements OnInit {
   get inactiveSuppliersCount(): number {
     return this.suppliers.filter((supplier) => supplier.status === 'Inactive').length;
   }
+
+  generateSupplierCode(): void {
+  const codes = this.suppliers
+    .map(supplier => supplier.supplierCode)
+    .filter(code => code?.startsWith('SUP-'))
+    .map(code => Number(code.substring(4)))
+    .filter(number => Number.isFinite(number));
+
+  const highestNumber = codes.length > 0 ? Math.max(...codes) : 0;
+
+  this.supplierForm.supplierCode =
+    `SUP-${String(highestNumber + 1).padStart(3, '0')}`;
+}
 }

@@ -1,37 +1,44 @@
-<div class="min-h-screen w-full min-w-0 bg-[#f3f7f6] px-3 py-4 sm:px-5 sm:py-6">
+<div class="relative min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-950 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-4">
 
-  <main class="mx-auto w-full min-w-0 max-w-[520px]">
+  <!-- AMBIENT BACKGROUND -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -left-32 -top-32 h-72 w-72 rounded-full bg-blue-600/20 blur-3xl"></div>
+    <div class="absolute -bottom-32 -right-32 h-72 w-72 rounded-full bg-blue-800/25 blur-3xl"></div>
+    <div class="absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-500/10 blur-3xl"></div>
+  </div>
+
+  <main class="relative z-10 mx-auto flex w-full min-w-0 max-w-2xl flex-col lg:max-w-[900px]">
 
     <!-- BRAND -->
-    <header class="mb-4 text-center">
-      <div class="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 text-xl font-extrabold text-white shadow-lg shadow-emerald-200">
+    <header class="mb-4 text-center sm:mb-5 lg:mb-3">
+      <div class="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-gradient-to-br from-slate-900 via-blue-950 to-blue-800 text-lg font-extrabold text-white shadow-lg shadow-blue-950/50 lg:mb-1.5 lg:h-9 lg:w-9 lg:text-base">
         S
       </div>
 
-      <h1 class="text-xl font-extrabold tracking-tight text-slate-800 sm:text-2xl">
+      <h1 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl lg:text-[22px] lg:leading-tight">
         Create Your Account
       </h1>
 
-      <p class="mt-1 text-xs text-slate-500 sm:text-sm">
+      <p class="mt-1 text-xs text-blue-200/80 sm:text-sm lg:mt-0.5 lg:text-xs">
         Join STORE and request your customer account.
       </p>
     </header>
 
     <!-- REGISTRATION CARD -->
-    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60">
+    <section class="w-full min-w-0 overflow-hidden rounded-xl border border-white/15 bg-white shadow-2xl shadow-black/40 sm:rounded-2xl">
 
       <!-- CARD HEADER -->
-      <div class="bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-800 px-5 py-4 sm:px-6">
-        <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-xl">
+      <div class="bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 px-4 py-3.5 sm:px-6 sm:py-4 lg:px-7 lg:py-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-lg text-blue-200 lg:h-8 lg:w-8 lg:text-base">
             ✦
           </div>
 
           <div class="min-w-0">
-            <h2 class="text-base font-bold text-white sm:text-lg">
+            <h2 class="text-base font-bold text-white sm:text-lg lg:text-base">
               Customer Registration
             </h2>
-            <p class="mt-0.5 text-xs text-teal-100">
+            <p class="mt-0.5 text-xs text-blue-200/85">
               Submit your details for admin approval.
             </p>
           </div>
@@ -42,57 +49,60 @@
       <form
         #customerForm="ngForm"
         (ngSubmit)="saveCustomer()"
-        class="space-y-4 p-4 sm:p-5"
+        class="w-full min-w-0 space-y-4 p-4 sm:space-y-4 sm:p-6 lg:space-y-3.5 lg:px-7 lg:py-4"
       >
 
-        <!-- NAME -->
-        <div>
-          <label for="customerName" class="mb-1.5 block text-xs font-bold text-slate-700">
-            Full Name <span class="text-rose-500">*</span>
-          </label>
+        <!-- FULL NAME + EMAIL -->
+        <div class="grid w-full min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-x-6 lg:gap-y-3">
 
-          <input
-            id="customerName"
-            name="name"
-            type="text"
-            class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/10"
-            placeholder="Enter your full name"
-            [(ngModel)]="form.name"
-            required
-            maxlength="100"
-            autocomplete="name"
-          />
-        </div>
+          <div class="min-w-0">
+            <label for="customerName" class="mb-1 block text-xs font-bold text-slate-700 sm:text-sm lg:text-xs">
+              Full Name <span class="text-rose-500">*</span>
+            </label>
 
-        <!-- EMAIL -->
-        <div>
-          <label for="customerEmail" class="mb-1.5 block text-xs font-bold text-slate-700">
-            Email Address <span class="text-rose-500">*</span>
-          </label>
+            <input
+              id="customerName"
+              name="name"
+              type="text"
+              class="block w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-800 focus:bg-white focus:ring-3 focus:ring-blue-800/15 lg:py-2"
+              placeholder="Enter your full name"
+              [(ngModel)]="form.name"
+              required
+              maxlength="100"
+              autocomplete="name"
+            />
+          </div>
 
-          <input
-            id="customerEmail"
-            name="email"
-            type="email"
-            class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/10"
-            placeholder="you@example.com"
-            [(ngModel)]="form.email"
-            required
-            email
-            maxlength="254"
-            autocomplete="email"
-          />
+          <div class="min-w-0">
+            <label for="customerEmail" class="mb-1 block text-xs font-bold text-slate-700 sm:text-sm lg:text-xs">
+              Email Address <span class="text-rose-500">*</span>
+            </label>
 
-          <p class="mt-1 text-[11px] text-slate-400">
-            Your approval notification will be sent to this email.
-          </p>
+            <input
+              id="customerEmail"
+              name="email"
+              type="email"
+              class="block w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-800 focus:bg-white focus:ring-3 focus:ring-blue-800/15 lg:py-2"
+              placeholder="you@example.com"
+              [(ngModel)]="form.email"
+              required
+              email
+              maxlength="254"
+              autocomplete="email"
+            />
+
+            <p class="mt-1 text-[11px] leading-tight text-slate-400">
+              Your approval notification will be sent to this email.
+            </p>
+          </div>
+
         </div>
 
         <!-- PHONE + ADDRESS -->
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="grid w-full min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-x-6 lg:gap-y-3">
 
           <div class="min-w-0">
-            <label for="customerPhone" class="mb-1.5 block text-xs font-bold text-slate-700">
+            <label for="customerPhone" class="mb-1 block text-xs font-bold text-slate-700 sm:text-sm lg:text-xs">
               Phone Number <span class="text-rose-500">*</span>
             </label>
 
@@ -100,7 +110,7 @@
               id="customerPhone"
               name="phone"
               type="tel"
-              class="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/10"
+              class="block w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-800 focus:bg-white focus:ring-3 focus:ring-blue-800/15 lg:py-2"
               placeholder="Phone number"
               [(ngModel)]="form.phone"
               required
@@ -110,7 +120,7 @@
           </div>
 
           <div class="min-w-0">
-            <label for="customerAddress" class="mb-1.5 block text-xs font-bold text-slate-700">
+            <label for="customerAddress" class="mb-1 block text-xs font-bold text-slate-700 sm:text-sm lg:text-xs">
               Address <span class="text-rose-500">*</span>
             </label>
 
@@ -118,7 +128,7 @@
               id="customerAddress"
               name="address"
               type="text"
-              class="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/10"
+              class="block w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-800 focus:bg-white focus:ring-3 focus:ring-blue-800/15 lg:py-2"
               placeholder="Your address"
               [(ngModel)]="form.address"
               required
@@ -129,65 +139,68 @@
 
         </div>
 
-        <!-- PASSWORD -->
-        <div>
-          <label for="customerPassword" class="mb-1.5 block text-xs font-bold text-slate-700">
-            Password <span class="text-rose-500">*</span>
-          </label>
+        <!-- PASSWORD + CONFIRM PASSWORD -->
+        <div class="grid w-full min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-x-6 lg:gap-y-3">
 
-          <input
-            id="customerPassword"
-            name="password"
-            type="password"
-            class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/10"
-            placeholder="Create a password"
-            [(ngModel)]="form.password"
-            required
-            minlength="8"
-            autocomplete="new-password"
-          />
+          <div class="min-w-0">
+            <label for="customerPassword" class="mb-1 block text-xs font-bold text-slate-700 sm:text-sm lg:text-xs">
+              Password <span class="text-rose-500">*</span>
+            </label>
 
-          <p class="mt-1 text-[11px] text-slate-400">
-            Use at least 8 characters.
-          </p>
-        </div>
+            <input
+              id="customerPassword"
+              name="password"
+              type="password"
+              class="block w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-800 focus:bg-white focus:ring-3 focus:ring-blue-800/15 lg:py-2"
+              placeholder="Create a password"
+              [(ngModel)]="form.password"
+              required
+              minlength="8"
+              autocomplete="new-password"
+            />
 
-        <!-- CONFIRM PASSWORD -->
-        <div>
-          <label for="confirmPassword" class="mb-1.5 block text-xs font-bold text-slate-700">
-            Confirm Password <span class="text-rose-500">*</span>
-          </label>
+            <p class="mt-1 text-[11px] leading-tight text-slate-400">
+              Use at least 8 characters.
+            </p>
+          </div>
 
-          <input
-            id="confirmPassword"
-            name="confirmPassword"
-            type="password"
-            class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/10"
-            placeholder="Re-enter your password"
-            [(ngModel)]="form.confirmPassword"
-            required
-            minlength="8"
-            autocomplete="new-password"
-          />
+          <div class="min-w-0">
+            <label for="confirmPassword" class="mb-1 block text-xs font-bold text-slate-700 sm:text-sm lg:text-xs">
+              Confirm Password <span class="text-rose-500">*</span>
+            </label>
 
-          <p
-            *ngIf="form.confirmPassword && form.password !== form.confirmPassword"
-            class="mt-1 text-[11px] font-medium text-rose-600"
-          >
-            Passwords do not match.
-          </p>
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              type="password"
+              class="block w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-800 focus:bg-white focus:ring-3 focus:ring-blue-800/15 lg:py-2"
+              placeholder="Re-enter your password"
+              [(ngModel)]="form.confirmPassword"
+              required
+              minlength="8"
+              autocomplete="new-password"
+            />
+
+            <p
+              *ngIf="form.confirmPassword && form.password !== form.confirmPassword"
+              class="mt-1 text-xs font-medium text-rose-600"
+            >
+              Passwords do not match.
+            </p>
+          </div>
+
         </div>
 
         <!-- APPROVAL NOTICE -->
-        <div class="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3">
-          <span class="text-base">⏳</span>
+        <div class="flex w-full min-w-0 items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 lg:py-2.5">
+          <span class="shrink-0 text-base leading-snug">⏳</span>
 
           <div class="min-w-0">
             <p class="text-xs font-bold text-amber-900">
               Pending Admin Approval
             </p>
 
-            <p class="mt-1 text-[11px] leading-4 text-amber-800">
+            <p class="mt-0.5 text-[11px] leading-snug text-amber-800">
               Your request will be reviewed by our admin team.
               Your account will become accessible after approval.
             </p>
@@ -195,23 +208,28 @@
         </div>
 
         <!-- SUBMIT -->
-        <div class="border-t border-slate-100 pt-3">
+        <div class="w-full min-w-0 border-t border-slate-100 pt-3 lg:pt-3">
 
-          <button
-            type="submit"
-            class="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-700 px-4 py-3 text-sm font-bold text-white shadow-md shadow-emerald-200 transition hover:from-emerald-700 hover:to-teal-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
-            [disabled]="customerForm.invalid || form.password !== form.confirmPassword"
-          >
-            Submit Registration
-            <span>→</span>
-          </button>
+          <div class="flex w-full justify-center lg:justify-end">
+            <button
+              type="submit"
+              class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-950/25 transition hover:from-slate-900 hover:via-blue-900 hover:to-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:from-slate-300 disabled:via-slate-300 disabled:to-slate-300 disabled:opacity-50 disabled:shadow-none lg:w-auto lg:min-w-[240px] lg:py-2.5"
+              [disabled]="customerForm.invalid || form.password !== form.confirmPassword"
+            >
+              Submit Registration
+              <span>→</span>
+            </button>
+          </div>
 
-          <p class="mt-3 text-center text-xs text-slate-500">
+          <p class="mt-3 text-center text-xs text-slate-500 sm:text-sm lg:mt-2.5 lg:text-xs">
             Already registered?
 
             <a
-              routerLink="/login"
-              class="ml-1 font-bold text-emerald-700 transition hover:text-teal-800 hover:underline"
+              role="button"
+              tabindex="0"
+              (click)="redirectOnLogin()"
+              (keydown.enter)="redirectOnLogin()"
+              class="ml-1 cursor-pointer font-bold text-blue-800 transition hover:text-blue-950 hover:underline"
             >
               Sign In
             </a>
@@ -222,7 +240,7 @@
     </section>
 
     <!-- FOOTER -->
-    <footer class="mt-4 text-center text-[11px] text-slate-400">
+    <footer class="mt-3 pb-2 text-center text-[11px] text-blue-200/60 lg:mt-2.5 lg:pb-1">
       © {{ currentYear }} STORE. All rights reserved.
     </footer>
 

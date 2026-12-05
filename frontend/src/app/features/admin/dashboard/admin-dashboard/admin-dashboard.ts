@@ -1,18 +1,15 @@
 import { CommonModule } from '@angular/common';
-
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
-
+import { RouterLink } from '@angular/router';
 import { finalize, timeout } from 'rxjs';
 
 import { ApiService } from '../../../../core/guards/interceptors/services/api.service';
-
 import {
   DashboardResponse,
   DashboardStat,
-  RecentOrder,
   OrderStatus,
+  RecentOrder,
 } from '../../../../shared/models/dashboard.model';
-import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
@@ -147,7 +144,7 @@ export class AdminDashboard implements OnInit {
 
       {
         title: 'Total Revenue',
-        value: `Rs ${Number(data.totalRevenue || 0).toLocaleString('en-PK', {
+        value: `$ ${Number(data.totalRevenue || 0).toLocaleString('en-US', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         })}`,
@@ -158,12 +155,16 @@ export class AdminDashboard implements OnInit {
       },
     ];
 
-    // Monthly sales
-    this.salesData = data.monthlySales ?? [];
+    // Monthly sales performance
+    this.salesData = (data.monthlySales ?? []).map((item) => ({
+      ...item,
+      sales: Number(item.sales) || 0,
+      orders: Number(item.orders) || 0,
+    }));
 
-    this.maxSales = Math.max(1, ...this.salesData.map((item) => Number(item.sales) || 0));
+    this.maxSales = Math.max(1, ...this.salesData.map((item) => item.sales));
 
-    this.maxOrders = Math.max(1, ...this.salesData.map((item) => Number(item.orders) || 0));
+    this.maxOrders = Math.max(1, ...this.salesData.map((item) => item.orders));
 
     // Recent orders
     this.recentOrders = data.recentOrders ?? [];

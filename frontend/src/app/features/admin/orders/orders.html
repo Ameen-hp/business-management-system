@@ -224,7 +224,7 @@
                 <td
                   class="whitespace-nowrap px-4 py-3 align-middle font-semibold tabular-nums text-slate-800"
                 >
-                  Rs. {{ getOrderTotal(order) | number: '1.0-2' }}
+                  $. {{ getOrderTotal(order) | number: '1.0-2' }}
                 </td>
 
                 <td class="whitespace-nowrap px-4 py-3 align-middle">
@@ -399,7 +399,7 @@
                     </td>
 
                     <td class="whitespace-nowrap px-4 py-2.5 tabular-nums text-slate-700">
-                      Rs. {{ item.unitPrice | number: '1.0-2' }}
+                      $. {{ item.unitPrice | number: '1.0-2' }}
                     </td>
 
                     <td class="whitespace-nowrap px-4 py-2.5 tabular-nums text-slate-700">
@@ -409,7 +409,7 @@
                     <td
                       class="whitespace-nowrap px-4 py-2.5 text-right font-semibold tabular-nums text-slate-800"
                     >
-                      Rs. {{ item.lineTotal | number: '1.0-2' }}
+                      $. {{ item.lineTotal | number: '1.0-2' }}
                     </td>
                   </tr>
                 } @empty {
@@ -430,7 +430,7 @@
                 <span class="text-sm font-medium text-slate-600">Total Amount</span>
 
                 <span class="text-xl font-bold tabular-nums text-slate-900">
-                  Rs. {{ getOrderTotal(order) | number: '1.0-2' }}
+                  $. {{ getOrderTotal(order) | number: '1.0-2' }}
                 </span>
               </div>
             </div>
