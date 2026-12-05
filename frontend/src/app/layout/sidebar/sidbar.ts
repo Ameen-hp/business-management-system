@@ -1,12 +1,16 @@
 import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-
+import {ApiService} from "../../core/guards/interceptors/services/api.service"
+import { CustomerResponse } from '../../shared/models/customer.model';
 interface SidebarItem {
   label: string;
   icon: string;
   route: string;
+  count?: number; // Optional property to hold the count of pending requests
 }
+
+
 
 interface SidebarSection {
   title: string;
@@ -23,6 +27,8 @@ type UserRole = 'ADMIN' | 'CUSTOMER';
   styleUrl: './sidebar.css',
 })
 export class AdminSidebar implements OnInit {
+
+ 
   sidebarTitle = 'Business Management System';
   sidebarDescription = '';
   footerTitle = 'Business Management System';
@@ -36,6 +42,7 @@ export class AdminSidebar implements OnInit {
     private router: Router,
     private cdr: ChangeDetectorRef,
     @Inject(PLATFORM_ID) platformId: object,
+   private  api:ApiService
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
   }
@@ -45,6 +52,8 @@ export class AdminSidebar implements OnInit {
     if (this.isBrowser) {
       this.loadSidebar();
     }
+
+    this.getAllCustomerRequests();
   }
 
   private loadSidebar(): void {
@@ -96,11 +105,12 @@ export class AdminSidebar implements OnInit {
       {
         title: 'Management',
         items: [
-          {
-            label: 'Customers',
-            icon: '♙',
-            route: '/admin/customers',
-          },
+         {
+  label: 'Customer Requests',
+  icon: '♙',
+  route: '/admin/customer/requests',
+  count: this.customerRequestCount
+},
           {
             label: 'Categories',
             icon: '▤',
@@ -209,4 +219,25 @@ export class AdminSidebar implements OnInit {
     sessionStorage.clear();
     this.router.navigate(['/login']);
   }
+
+
+
+  customerRequests: CustomerResponse[] = [];
+
+customerRequestCount = 0;
+
+getAllCustomerRequests(): void {
+  this.api.getAllCustomers('I').subscribe({
+    next: (response: CustomerResponse[]) => {
+      this.customerRequests = response;
+      this.customerRequestCount = response.length;
+
+      console.log('Customer Requests:', this.customerRequests);
+      console.log('Pending Request Count:', this.customerRequestCount);
+    },
+    error: (error) => {
+      console.error('Error fetching customer requests:', error);
+    }
+  });
+}
 }

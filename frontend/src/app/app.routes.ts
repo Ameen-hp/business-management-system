@@ -5,6 +5,12 @@ export const routes: Routes = [
     path: 'login',
     loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
   },
+  {
+  path: 'customer/register',
+  loadComponent: () =>
+    import('./features/admin/customers/customers')
+      .then((m) => m.CustomersComponent),
+},
 
   // Shared layout for Admin and Customer
   {
@@ -28,9 +34,9 @@ export const routes: Routes = [
               ),
           },
           {
-            path: 'customers',
+            path: 'customer/requests',
             loadComponent: () =>
-              import('./features/admin/customers/customers').then((m) => m.CustomersComponent),
+              import('./features/admin/customer-requests/customer-requests').then((m) => m.CustomerRequests),
           },
           {
             path: 'categories',
@@ -154,4 +160,5 @@ export const routes: Routes = [
     path: '**',
     redirectTo: 'login',
   },
+
 ];

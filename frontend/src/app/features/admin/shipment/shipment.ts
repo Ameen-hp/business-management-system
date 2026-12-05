@@ -10,6 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { ApiService } from '../../../core/guards/interceptors/services/api.service';
+import {NotificationService} from "../../../core/guards/interceptors/services/notification.service"
 import {
   Shipment,
   ShipmentStatus,
@@ -34,6 +35,7 @@ export class ShipmentsComponent implements OnInit {
     private readonly cdr: ChangeDetectorRef,
     private readonly ngZone: NgZone,
     private api: ApiService,
+    private notification: NotificationService
   ) {}
 
   // ==============================
@@ -465,6 +467,8 @@ export class ShipmentsComponent implements OnInit {
       )
       .subscribe({
         next: (createdShipment) => {
+
+          this.notification.showSuccess('Shipment created successfully.');
           console.log('Shipment created successfully:', createdShipment);
 
           this.showCreateForm = false;
@@ -524,6 +528,7 @@ export class ShipmentsComponent implements OnInit {
       )
       .subscribe({
         next: (updatedShipment) => {
+          this.notification.showSuccess(`Shipment status updated to "${status}".`);
           console.log('Shipment status updated:', updatedShipment);
 
           if (this.selectedShipment?.id === shipment.id && updatedShipment) {

@@ -21,7 +21,7 @@ import {
 } from '../../../../shared/models/supply.model';
 
 import { ApiService } from '../../../../core/guards/interceptors/services/api.service';
-
+import {NotificationService} from "../../../../core/guards/interceptors/services/notification.service"
 interface SupplyItemForm {
   productId: number | null;
   orderedQuantity: number;
@@ -40,6 +40,7 @@ interface SupplyItemForm {
 export class SupplyList implements OnInit {
   private readonly api = inject(ApiService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private notification = inject(NotificationService);
 
   // Supply records
   supplies: Supply[] = [];
@@ -244,12 +245,14 @@ export class SupplyList implements OnInit {
       )
       .subscribe({
         next: (response: Supply) => {
+          this.notification.showSuccess('Supply created successfully.');
           console.log('Supply created successfully:', response);
 
           this.resetSupplyForm();
           this.onSupplyCreated();
         },
         error: (error: unknown) => {
+          this.notification.showError('Unable to create supply. Please check your information and try again.');
           console.error('Supply creation failed:', error);
 
           this.saveErrorMessage =

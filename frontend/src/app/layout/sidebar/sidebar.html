@@ -1,4 +1,5 @@
 <aside class="flex h-full min-h-full w-64 flex-col bg-slate-900 text-slate-200">
+
   <!-- Sidebar Heading -->
   <div class="border-b border-slate-700 px-6 py-5">
     <h2 class="text-lg font-bold text-white">
@@ -12,7 +13,9 @@
 
   <!-- Dynamic Navigation -->
   <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5">
+
     @for (section of sidebarSections; track section.title) {
+
       <p
         class="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400"
         [class.mt-7]="section.title !== 'Main Menu'"
@@ -21,21 +24,41 @@
       </p>
 
       @for (item of section.items; track item.route) {
+
         <a
           [routerLink]="item.route"
           routerLinkActive="bg-blue-600 text-white"
           [routerLinkActiveOptions]="{ exact: true }"
-          class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition hover:bg-slate-800"
+          class="flex items-center justify-between gap-3 rounded-lg px-3 py-3 text-sm transition hover:bg-slate-800"
         >
-          <span>{{ item.icon }}</span>
-          <span>{{ item.label }}</span>
+
+          <!-- Menu Icon + Label -->
+          <span class="flex min-w-0 items-center gap-3">
+            <span class="shrink-0">{{ item.icon }}</span>
+
+            <span class="truncate">
+              {{ item.label }}
+            </span>
+          </span>
+
+          <!-- Customer Request Notification -->
+          @if (item.label === 'Customer Requests' && customerRequestCount > 0) {
+            <span
+              class="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-rose-500 px-2 text-xs font-bold text-white shadow-sm"
+            >
+              {{ customerRequestCount > 99 ? '99+' : customerRequestCount }}
+            </span>
+          }
+
         </a>
       }
     }
+
   </nav>
 
   <!-- Sidebar Bottom -->
   <div class="border-t border-slate-700 px-6 py-4">
+
     <p class="text-xs text-slate-400">
       {{ footerTitle }}
     </p>
@@ -51,5 +74,7 @@
     >
       ↪ Logout
     </button>
+
   </div>
+
 </aside>

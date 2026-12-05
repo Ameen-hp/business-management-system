@@ -1,224 +1,62 @@
-<div class="page-container min-w-0">
-  <!-- Page heading -->
-  <div class="page-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div class="min-w-0">
-      <h1 class="page-title">Customers</h1>
-      <p class="page-description">Manage customer accounts and their access to your store.</p>
-    </div>
+<div class="min-h-screen w-full min-w-0 bg-[#f3f7f6] px-3 py-4 sm:px-5 sm:py-6">
 
-    <button type="button" class="btn-primary shrink-0" (click)="openCreateForm()">
-      + Create Customer
-    </button>
-  </div>
+  <main class="mx-auto w-full min-w-0 max-w-[520px]">
 
-  <!-- Summary cards -->
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-    <div class="app-card border border-slate-200/80 transition-colors hover:border-slate-300">
-      <div class="flex items-center justify-between gap-2">
-        <p class="text-sm font-medium text-slate-500">Total Customers</p>
-        <span class="h-2.5 w-2.5 rounded-full bg-slate-400" aria-hidden="true"></span>
+    <!-- BRAND -->
+    <header class="mb-4 text-center">
+      <div class="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 text-xl font-extrabold text-white shadow-lg shadow-emerald-200">
+        S
       </div>
-      <p class="mt-2 text-3xl font-bold tracking-tight text-slate-800">
-        {{ customers.length }}
+
+      <h1 class="text-xl font-extrabold tracking-tight text-slate-800 sm:text-2xl">
+        Create Your Account
+      </h1>
+
+      <p class="mt-1 text-xs text-slate-500 sm:text-sm">
+        Join STORE and request your customer account.
       </p>
-    </div>
+    </header>
 
-    <div class="app-card border border-slate-200/80 transition-colors hover:border-slate-300">
-      <div class="flex items-center justify-between gap-2">
-        <p class="text-sm font-medium text-slate-500">Active Customers</p>
-        <span class="h-2.5 w-2.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-      </div>
-      <p class="mt-2 text-3xl font-bold tracking-tight text-green-600">
-        {{ activeCount }}
-      </p>
-    </div>
+    <!-- REGISTRATION CARD -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60">
 
-    <div class="app-card border border-slate-200/80 transition-colors hover:border-slate-300">
-      <div class="flex items-center justify-between gap-2">
-        <p class="text-sm font-medium text-slate-500">Inactive Customers</p>
-        <span class="h-2.5 w-2.5 rounded-full bg-rose-500" aria-hidden="true"></span>
-      </div>
-      <p class="mt-2 text-3xl font-bold tracking-tight text-red-600">
-        {{ inactiveCount }}
-      </p>
-    </div>
-  </div>
+      <!-- CARD HEADER -->
+      <div class="bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-800 px-5 py-4 sm:px-6">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-xl">
+            ✦
+          </div>
 
-  <!-- Customer table -->
-  <section
-    class="app-card min-w-0 border border-slate-200/80"
-    aria-labelledby="all-customers-heading"
-  >
-    <div
-      class="mb-5 flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center"
-    >
-      <div class="min-w-0">
-        <h2 id="all-customers-heading" class="text-lg font-semibold text-slate-800">
-          All Customers
-        </h2>
-        <p class="mt-1 text-sm text-slate-500">Search and manage your customer accounts.</p>
-      </div>
-
-      <div class="w-full sm:max-w-sm">
-        <input
-          type="search"
-          class="form-input w-full"
-          placeholder="Search name, email or phone..."
-          [(ngModel)]="searchTerm"
-          aria-label="Search customers"
-        />
-      </div>
-    </div>
-
-    <div class="table-container overflow-x-auto">
-      <table class="app-table w-full">
-        <thead>
-          <tr>
-            <th scope="col">Customer</th>
-            <th scope="col">Phone</th>
-            <th scope="col">Address</th>
-            <th scope="col">Status</th>
-            <th scope="col">Actions</th>
-          </tr>
-        </thead>
-
-        <tbody class="divide-y divide-slate-100">
-          @for (customer of filteredCustomers; track customer.id) {
-            <tr class="transition-colors hover:bg-slate-50/80">
-              <td>
-                <div class="flex min-w-0 items-center gap-3">
-                  <div
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700"
-                    aria-hidden="true"
-                  >
-                    {{ customer.name.charAt(0).toUpperCase() }}
-                  </div>
-
-                  <div class="min-w-0">
-                    <p class="truncate font-medium text-slate-800">
-                      {{ customer.name }}
-                    </p>
-                    <p class="mt-0.5 truncate text-xs text-slate-500">
-                      {{ customer.email }}
-                    </p>
-                  </div>
-                </div>
-              </td>
-
-              <td class="whitespace-nowrap text-sm text-slate-700">
-                {{ customer.phone }}
-              </td>
-
-              <td class="max-w-xs text-sm text-slate-600">
-                <span class="block truncate" [title]="customer.address || ''">
-                  {{ customer.address || '—' }}
-                </span>
-              </td>
-
-              <td class="whitespace-nowrap">
-                <span
-                  class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
-                  [class.bg-green-100]="customer.status === 'Active'"
-                  [class.text-green-700]="customer.status === 'Active'"
-                  [class.bg-red-100]="customer.status === 'Inactive'"
-                  [class.text-red-700]="customer.status === 'Inactive'"
-                >
-                  {{ customer.status }}
-                </span>
-              </td>
-
-              <td class="whitespace-nowrap">
-                <div class="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-                    (click)="openEditForm(customer)"
-                  >
-                    Edit
-                  </button>
-
-                  <button
-                    type="button"
-                    class="rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-                    [class.border-slate-300]="customer.status === 'Active'"
-                    [class.bg-white]="customer.status === 'Active'"
-                    [class.text-slate-700]="customer.status === 'Active'"
-                    [class.hover:bg-slate-50]="customer.status === 'Active'"
-                    [class.border-green-200]="customer.status !== 'Active'"
-                    [class.bg-green-50]="customer.status !== 'Active'"
-                    [class.text-green-700]="customer.status !== 'Active'"
-                    [class.hover:bg-green-100]="customer.status !== 'Active'"
-                    (click)="toggleStatus(customer)"
-                  >
-                    {{ customer.status === 'Active' ? 'Deactivate' : 'Activate' }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="5" class="px-5 py-12 text-center">
-                <p class="text-sm font-medium text-slate-700">No customers found</p>
-                <p class="mt-1 text-xs text-slate-500">Try another search or create a customer.</p>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-
-    <div
-      class="mt-4 flex flex-col justify-between gap-2 border-t border-slate-100 pt-4 text-sm text-slate-500 sm:flex-row sm:items-center"
-    >
-      <p>
-        Showing <span class="font-medium text-slate-700">{{ filteredCustomers.length }}</span> of
-        <span class="font-medium text-slate-700">{{ customers.length }}</span> customers
-      </p>
-    </div>
-  </section>
-</div>
-
-<!-- Create/Edit modal -->
-@if (showForm) {
-  <div
-    class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-[1px]"
-    (click)="closeForm()"
-  >
-    <section
-      class="my-auto w-full max-w-xl rounded-2xl border border-slate-200 bg-white shadow-xl"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="customer-form-title"
-      (click)="$event.stopPropagation()"
-    >
-      <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
-        <div>
-          <h2 id="customer-form-title" class="text-xl font-bold text-slate-800">
-            {{ editingId !== null ? 'Edit Customer' : 'Create Customer' }}
-          </h2>
-
-          <p class="mt-1 text-sm text-slate-500">Enter the customer's account information.</p>
+          <div class="min-w-0">
+            <h2 class="text-base font-bold text-white sm:text-lg">
+              Customer Registration
+            </h2>
+            <p class="mt-0.5 text-xs text-teal-100">
+              Submit your details for admin approval.
+            </p>
+          </div>
         </div>
-
-        <button
-          type="button"
-          class="rounded-lg px-3 py-1 text-xl leading-none text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
-          aria-label="Close form"
-          (click)="closeForm()"
-        >
-          ×
-        </button>
       </div>
 
-      <form #customerForm="ngForm" (ngSubmit)="saveCustomer()" class="space-y-5 p-6">
+      <!-- FORM -->
+      <form
+        #customerForm="ngForm"
+        (ngSubmit)="saveCustomer()"
+        class="space-y-4 p-4 sm:p-5"
+      >
+
+        <!-- NAME -->
         <div>
-          <label for="customerName" class="form-label">Full Name *</label>
+          <label for="customerName" class="mb-1.5 block text-xs font-bold text-slate-700">
+            Full Name <span class="text-rose-500">*</span>
+          </label>
+
           <input
             id="customerName"
             name="name"
             type="text"
-            class="form-input w-full"
-            placeholder="Enter customer's full name"
+            class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/10"
+            placeholder="Enter your full name"
             [(ngModel)]="form.name"
             required
             maxlength="100"
@@ -226,32 +64,44 @@
           />
         </div>
 
+        <!-- EMAIL -->
         <div>
-          <label for="customerEmail" class="form-label">Email / Login ID *</label>
+          <label for="customerEmail" class="mb-1.5 block text-xs font-bold text-slate-700">
+            Email Address <span class="text-rose-500">*</span>
+          </label>
+
           <input
             id="customerEmail"
             name="email"
             type="email"
-            class="form-input w-full"
-            placeholder="customer@example.com"
+            class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/10"
+            placeholder="you@example.com"
             [(ngModel)]="form.email"
             required
             email
             maxlength="254"
             autocomplete="email"
           />
-          <p class="mt-1.5 text-xs text-slate-500">The customer will use this email to log in.</p>
+
+          <p class="mt-1 text-[11px] text-slate-400">
+            Your approval notification will be sent to this email.
+          </p>
         </div>
 
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div>
-            <label for="customerPhone" class="form-label">Phone Number *</label>
+        <!-- PHONE + ADDRESS -->
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+          <div class="min-w-0">
+            <label for="customerPhone" class="mb-1.5 block text-xs font-bold text-slate-700">
+              Phone Number <span class="text-rose-500">*</span>
+            </label>
+
             <input
               id="customerPhone"
               name="phone"
               type="tel"
-              class="form-input w-full"
-              placeholder="Enter phone number"
+              class="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/10"
+              placeholder="Phone number"
               [(ngModel)]="form.phone"
               required
               maxlength="20"
@@ -259,53 +109,122 @@
             />
           </div>
 
-          <div>
-            <label for="customerAddress" class="form-label">Address *</label>
+          <div class="min-w-0">
+            <label for="customerAddress" class="mb-1.5 block text-xs font-bold text-slate-700">
+              Address <span class="text-rose-500">*</span>
+            </label>
+
             <input
               id="customerAddress"
               name="address"
               type="text"
-              class="form-input w-full"
-              placeholder="Enter address"
+              class="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/10"
+              placeholder="Your address"
               [(ngModel)]="form.address"
               required
               maxlength="200"
               autocomplete="street-address"
             />
           </div>
+
         </div>
 
-        @if (editingId === null) {
-          <div>
-            <label for="temporaryPassword" class="form-label">Temporary Password *</label>
-            <input
-              id="temporaryPassword"
-              name="temporaryPassword"
-              type="password"
-              class="form-input w-full"
-              placeholder="At least 8 characters"
-              [(ngModel)]="form.temporaryPassword"
-              required
-              minlength="8"
-              autocomplete="new-password"
-            />
-            <p class="mt-1.5 text-xs text-slate-500">
-              In the real application, the backend must securely hash the password and should
-              require the customer to change it.
+        <!-- PASSWORD -->
+        <div>
+          <label for="customerPassword" class="mb-1.5 block text-xs font-bold text-slate-700">
+            Password <span class="text-rose-500">*</span>
+          </label>
+
+          <input
+            id="customerPassword"
+            name="password"
+            type="password"
+            class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/10"
+            placeholder="Create a password"
+            [(ngModel)]="form.password"
+            required
+            minlength="8"
+            autocomplete="new-password"
+          />
+
+          <p class="mt-1 text-[11px] text-slate-400">
+            Use at least 8 characters.
+          </p>
+        </div>
+
+        <!-- CONFIRM PASSWORD -->
+        <div>
+          <label for="confirmPassword" class="mb-1.5 block text-xs font-bold text-slate-700">
+            Confirm Password <span class="text-rose-500">*</span>
+          </label>
+
+          <input
+            id="confirmPassword"
+            name="confirmPassword"
+            type="password"
+            class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/10"
+            placeholder="Re-enter your password"
+            [(ngModel)]="form.confirmPassword"
+            required
+            minlength="8"
+            autocomplete="new-password"
+          />
+
+          <p
+            *ngIf="form.confirmPassword && form.password !== form.confirmPassword"
+            class="mt-1 text-[11px] font-medium text-rose-600"
+          >
+            Passwords do not match.
+          </p>
+        </div>
+
+        <!-- APPROVAL NOTICE -->
+        <div class="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3">
+          <span class="text-base">⏳</span>
+
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-amber-900">
+              Pending Admin Approval
+            </p>
+
+            <p class="mt-1 text-[11px] leading-4 text-amber-800">
+              Your request will be reviewed by our admin team.
+              Your account will become accessible after approval.
             </p>
           </div>
-        }
-
-        <div
-          class="flex flex-col-reverse justify-end gap-3 border-t border-slate-200 pt-5 sm:flex-row"
-        >
-          <button type="button" class="btn-secondary" (click)="closeForm()">Cancel</button>
-
-          <button type="submit" class="btn-primary" [disabled]="customerForm.invalid">
-            {{ editingId !== null ? 'Save Changes' : 'Create Customer' }}
-          </button>
         </div>
+
+        <!-- SUBMIT -->
+        <div class="border-t border-slate-100 pt-3">
+
+          <button
+            type="submit"
+            class="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-700 px-4 py-3 text-sm font-bold text-white shadow-md shadow-emerald-200 transition hover:from-emerald-700 hover:to-teal-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+            [disabled]="customerForm.invalid || form.password !== form.confirmPassword"
+          >
+            Submit Registration
+            <span>→</span>
+          </button>
+
+          <p class="mt-3 text-center text-xs text-slate-500">
+            Already registered?
+
+            <a
+              routerLink="/login"
+              class="ml-1 font-bold text-emerald-700 transition hover:text-teal-800 hover:underline"
+            >
+              Sign In
+            </a>
+          </p>
+        </div>
+
       </form>
     </section>
-  </div>
-}
+
+    <!-- FOOTER -->
+    <footer class="mt-4 text-center text-[11px] text-slate-400">
+      © {{ currentYear }} STORE. All rights reserved.
+    </footer>
+
+  </main>
+</div>

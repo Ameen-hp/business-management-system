@@ -16,4 +16,5 @@ export interface CustomerResponse {
   active: boolean;
   createdAt: string;
   updatedAt: string;
+  recordStatus:String;
 }

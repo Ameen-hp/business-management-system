@@ -36,6 +36,7 @@ import {
   StockAdjustmentRequest,
   StockMovementResponse,
 } from '../../../../shared/models/inventory.model';
+import { text } from 'node:stream/consumers';
 
 export interface DeleteProductsResponse {
   deletedCount: number;
@@ -65,8 +66,8 @@ export class ApiService {
   private readonly capchaChallenge = `${environment.apiUrl}/captcha/challenge`;
   private readonly verifyCaptchaUrl = `${environment.apiUrl}/captcha/verify`;
   private readonly suppliersUrl = 'http://localhost:8082/api/v1/suppliers';
-
   private readonly suppliesUrl = 'http://localhost:8082/api/v1/supplies';
+ 
   // ==================== CUSTOMER METHODS ====================
 
   // Create customer
@@ -74,10 +75,6 @@ export class ApiService {
     return this.http.post<CustomerResponse>(this.customerUrl, request);
   }
 
-  // Get all customers
-  getAllCustomers(): Observable<CustomerResponse[]> {
-    return this.http.get<CustomerResponse[]>(this.customerUrl);
-  }
 
   // Get customer by ID
   getCustomerById(id: number): Observable<CustomerResponse> {
@@ -394,4 +391,18 @@ export class ApiService {
   receiveSupply(id: number): Observable<Supply> {
     return this.http.post<Supply>(`${this.suppliesUrl}/${id}/receive`, {});
   }
+
+  // customer requests
+getAllCustomers(status: string) {
+  return this.http.get<CustomerResponse[]>(
+    `${this.customerUrl}/requests/${status}`
+  );
+}
+
+approveCustomer(id: number) {
+  return this.http.patch<CustomerResponse>(
+    `${this.customerUrl}/requests/approve/${id}`,
+    { status: 'A' }, { responseType: 'text' as 'json'}
+  );
+}
 }

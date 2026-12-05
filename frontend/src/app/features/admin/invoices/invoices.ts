@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../core/guards/interceptors/services/api.service';
-
+import {NotificationService} from "../../../core/guards/interceptors/services/notification.service"
 type InvoiceStatus = 'Issued' | 'Partially Paid' | 'Paid' | 'Overdue';
 
 interface InvoiceItem {
@@ -55,6 +55,7 @@ interface InvoiceApiResponse {
 export class Invoices implements OnInit {
   private apiService = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
+  private notification = inject(NotificationService);
 
   searchTerm = '';
   statusFilter = 'All';
@@ -206,14 +207,16 @@ export class Invoices implements OnInit {
     this.apiService.sendInvoiceEmail(invoiceId).subscribe({
       next: (response) => {
         this.sendingInvoiceId = null;
+        this.notification.showSuccess(response.message || 'Invoice emailed to the customer successfully.');
 
-        alert(response.message || 'Invoice emailed to the customer successfully.');
       },
 
       error: (error) => {
         this.sendingInvoiceId = null;
 
-        alert(error?.error?.message || 'Unable to send the invoice email. Please try again.');
+        this.notification.showError(
+          error?.error?.message || 'Unable to send the invoice email. Please try again.'
+        );
       },
     });
   }

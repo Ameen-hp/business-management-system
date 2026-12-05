@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../../core/guards/interceptors/services/api.service';
 import { CaptchaVerifyResponse } from '../../../shared/models/captcha';
+
 interface CaptchaChallenge {
   challengeId: string;
   question: string;
@@ -278,5 +279,10 @@ export class Login {
           this.loading = false;
         },
       });
+  }
+
+  redirectToRegistration(): void {
+    console.log('Registration link clicked');
+    this.router.navigate(['/customer/register']);
   }
 }

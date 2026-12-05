@@ -6,7 +6,7 @@ import { throwError } from 'rxjs';
 import { CartService } from '../../../core/guards/interceptors/services/cart.services';
 import { ApiService } from '../../../core/guards/interceptors/services/api.service';
 import { OrderRequest, OrderResponse } from '../../../shared/models/order.model';
-
+import {NotificationService} from "../../../core/guards/interceptors/services/notification.service"
 @Component({
   selector: 'app-checkout',
   standalone: true,
@@ -16,6 +16,7 @@ import { OrderRequest, OrderResponse } from '../../../shared/models/order.model'
 export class CheckoutComponent {
   private cart = inject(CartService);
   private api = inject(ApiService);
+  private notification = inject(NotificationService);
 
   loading = false;
   error = '';
@@ -60,7 +61,7 @@ placeOrder(): void {
   ).subscribe({
     next: (order: OrderResponse) => {
       console.log('Order created successfully:', order);
-
+      this.notification.showSuccess('Order created successfully.');
       // Step 2: Create Stripe Checkout Session.
       this.api.createCheckoutSession(order.id).pipe(
         timeout(30000)
@@ -80,6 +81,7 @@ placeOrder(): void {
           window.location.href = response.checkoutUrl;
         },
         error: (err) => {
+          this.notification.showError('Order created, but payment checkout could not be started. Please check the backend error logs.');
           console.error('Stripe checkout error:', err);
           this.loading = false;
           this.error =

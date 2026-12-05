@@ -11,6 +11,7 @@ import { finalize, timeout, take } from 'rxjs';
 
 import { ApiService } from '../../../../core/guards/interceptors/services/api.service';
 import { Supplier, SupplierRequest } from '../../../../shared/models/supply.model';
+import {NotificationService} from "../../../../core/guards/interceptors/services/notification.service"
 
 @Component({
   selector: 'app-supplier-list',
@@ -23,7 +24,7 @@ import { Supplier, SupplierRequest } from '../../../../shared/models/supply.mode
 export class SupplierList implements OnInit {
   private readonly api = inject(ApiService);
   private readonly cdr = inject(ChangeDetectorRef);
-
+  private readonly notification = inject(NotificationService);
   suppliers: Supplier[] = [];
 
   loading = false;
@@ -172,6 +173,11 @@ export class SupplierList implements OnInit {
       .subscribe({
         next: () => {
           this.showModal = false;
+          this.notification.showSuccess(
+            this.editingSupplierId !== null
+              ? 'Supplier updated successfully.'
+              : 'Supplier created successfully.'
+          );
           this.loadSuppliers();
           this.cdr.markForCheck();
         },

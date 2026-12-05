@@ -6,3 +6,85 @@
 @import "./styles/_components.scss";
 @import "./styles/_utilities.scss";
 
+/* =========================================
+   GLOBAL SNACKBAR POSITION
+========================================= */
+
+.cdk-overlay-container {
+  z-index: 9999 !important;
+}
+
+.cdk-overlay-container .cdk-global-overlay-wrapper {
+  justify-content: center !important;
+}
+
+.cdk-overlay-container .cdk-overlay-pane {
+  max-width: calc(100vw - 32px) !important;
+}
+
+/* =========================================
+   SUCCESS SNACKBAR
+========================================= */
+
+/* SUCCESS NOTIFICATION */
+.success-snackbar {
+  --mdc-snackbar-container-color: #16a34a !important;
+  --mdc-snackbar-supporting-text-color: #ffffff !important;
+  --mat-snack-bar-button-color: #ffffff !important;
+}
+
+.success-snackbar .mat-mdc-snackbar-surface {
+  background: #16a34a !important;
+  width: 520px !important;
+  min-height: 90px !important;
+  padding: 22px 28px !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 35px rgba(22, 163, 74, 0.35) !important;
+}
+
+.success-snackbar .mat-mdc-snack-bar-label {
+  color: #ffffff !important;
+  text-align: center !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.6 !important;
+}
+
+/* =========================================
+   ERROR SNACKBAR
+========================================= */
+
+.error-snackbar {
+  --mdc-snackbar-container-color: #b91c1c;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
+}
+
+.error-snackbar .mat-mdc-snackbar-surface {
+  width: 520px !important;
+  min-height: 90px !important;
+  padding: 22px 28px !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 35px rgba(185, 28, 28, 0.30) !important;
+}
+
+.error-snackbar .mat-mdc-snack-bar-label {
+  text-align: center !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.6 !important;
+  letter-spacing: 0.3px;
+}
+
+/* =========================================
+   RESPONSIVE MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .success-snackbar .mat-mdc-snackbar-surface,
+  .error-snackbar .mat-mdc-snackbar-surface {
+    width: calc(100vw - 40px) !important;
+    min-width: 0 !important;
+    padding: 18px 14px !important;
+  }
+}

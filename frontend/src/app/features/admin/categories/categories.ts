@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-
+import {NotificationService} from '../../../core/guards/interceptors/services/notification.service';
 import { ApiService } from '../../../core/guards/interceptors/services/api.service';
 import { Category } from '../../../shared/models/category.model';
 
@@ -13,6 +13,7 @@ import { Category } from '../../../shared/models/category.model';
 })
 export class CategoriesComponent implements OnInit {
   private apiService = inject(ApiService);
+  private notificationService = inject(NotificationService);
   private cdr = inject(ChangeDetectorRef);
 
   searchTerm = '';
@@ -160,7 +161,7 @@ export class CategoriesComponent implements OnInit {
       console.log('Creating new category with request:', request);
       this.apiService.createCategory(request).subscribe({
         next: () => {
-          alert('Category created successfully.');
+          this.notificationService.showSuccess('Category created successfully.');
 
           this.closeForm();
           this.loadCategories();
@@ -168,8 +169,9 @@ export class CategoriesComponent implements OnInit {
         error: (error) => {
           console.error('Failed to create category:', error);
 
-          alert(error.error?.message || 'Unable to create category.');
-
+          this.notificationService.showError(
+            error.error?.message || 'Unable to create category.',
+          );
           this.loading = false;
           this.cdr.markForCheck();
         },

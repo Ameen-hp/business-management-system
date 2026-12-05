@@ -6,7 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { ApiService } from '../../../../core/guards/interceptors/services/api.service';
 import { Supply } from '../../../../shared/models/supply.model';
-
+import {NotificationService} from "../../../../core/guards/interceptors/services/notification.service"
 @Component({
   selector: 'app-supply-details',
   standalone: true,
@@ -18,7 +18,7 @@ export class SupplyDetails implements OnInit {
   private api = inject(ApiService);
   private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
-
+  private notification = inject(NotificationService);
   supply: Supply | null = null;
 
   loading = false;
@@ -142,9 +142,11 @@ export class SupplyDetails implements OnInit {
       )
       .subscribe({
         next: () => {
+          this.notification.showSuccess(`Supply ${this.supply?.supplyNumber} marked as received successfully.`);
           this.loadSupply(supplyId);
         },
         error: (error: unknown) => {
+          this.notification.showSuccess(`Failed to mark supply ${this.supply?.supplyNumber} as received. Please check the backend error logs.`);
           console.error('Supply receiving error:', error);
 
           if (error instanceof HttpErrorResponse) {

@@ -5,6 +5,7 @@ import { ApiService } from '../../../core/guards/interceptors/services/api.servi
 import { ProductRequest, ProductResponse } from '../../../shared/models/product.model';
 import { Category } from '../../../shared/models/category.model';
 import { Router } from '@angular/router';
+import {NotificationService} from "../../../core/guards/interceptors/services/notification.service"
 
 type ProductStatus = 'Active' | 'Inactive';
 
@@ -18,6 +19,7 @@ type ProductStatus = 'Active' | 'Inactive';
 export class ProductsComponent implements OnInit {
   private apiService = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
+  private notification = inject(NotificationService);
 
   constructor(private router: Router) {}
 
@@ -244,6 +246,11 @@ export class ProductsComponent implements OnInit {
 
     request$.subscribe({
       next: (savedProduct: ProductResponse) => {
+        this.notification.showSuccess(
+          this.editingId !== null
+            ? 'Product updated successfully.'
+            : 'Product created successfully.',
+        );
         const index = this.products.findIndex((product) => product.id === savedProduct.id);
 
         if (index !== -1) {
@@ -302,6 +309,7 @@ export class ProductsComponent implements OnInit {
 
     this.apiService.deleteProduct(product.id).subscribe({
       next: () => {
+        this.notification.showSuccess(`Product "${product.name}" deleted successfully.`);
         this.products = this.products.filter((item) => item.id !== product.id);
         this.cdr.markForCheck();
       },
