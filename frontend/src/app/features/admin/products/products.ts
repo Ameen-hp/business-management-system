@@ -199,84 +199,143 @@ export class ProductsComponent implements OnInit {
   }
 
   // Create or update product
-  saveProduct(): void {
-    const name = this.form.name.trim();
-    const categoryId = this.form.categoryId;
-    const description = this.form.description.trim();
-    const legalId = this.form.legalId.trim();
-    const price = Number(this.form.price);
 
-    if (!name || categoryId === null) {
-      alert('Please enter the product name and select a category.');
-      return;
-    }
+saveProduct(): void {
 
-    if (!Number.isFinite(price) || price <= 0) {
-      alert('Please enter a price greater than zero.');
-      return;
-    }
+  // 1. Get and validate form values
+  const name = this.form.name?.trim() ?? '';
+  const description = this.form.description?.trim() ?? '';
+  const legalId = this.form.legalId?.trim() ?? '';
 
-    const request: ProductRequest = {
-      name,
-      categoryId,
-      price,
-      description,
-      legalId,
-    };
+  const categoryId = Number(this.form.categoryId);
+  const price = Number(this.form.price);
 
-    const formData = new FormData();
-
-    formData.append(
-      'product',
-      new Blob([JSON.stringify(request)], {
-        type: 'application/json',
-      }),
-    );
-
-    if (this.selectedImage) {
-      formData.append('image', this.selectedImage);
-    }
-
-    this.saving = true;
-
-    const request$ =
-      this.editingId !== null
-        ? this.apiService.updateProduct(this.editingId, formData)
-        : this.apiService.createProduct(formData);
-
-    request$.subscribe({
-      next: (savedProduct: ProductResponse) => {
-        this.notification.showSuccess(
-          this.editingId !== null
-            ? 'Product updated successfully.'
-            : 'Product created successfully.',
-        );
-        const index = this.products.findIndex((product) => product.id === savedProduct.id);
-
-        if (index !== -1) {
-          this.products[index] = savedProduct;
-        } else {
-          this.products.unshift(savedProduct);
-        }
-
-        this.saving = false;
-        this.closeForm();
-        this.cdr.markForCheck();
-      },
-      error: (error) => {
-        console.error('Error saving product:', error);
-
-        this.saving = false;
-        this.cdr.markForCheck();
-
-        alert(
-          error.status === 409
-            ? 'This product already exists.'
-            : 'Unable to save product. Please check the backend and try again.',
-        );
-      },
-    });
+  if (!name) {
+    alert('Please enter the product name.');
+    return;
   }
+
+ if (
+  this.form.categoryId === null ||
+  this.form.categoryId === undefined ||
+  !Number.isFinite(categoryId) ||
+  categoryId <= 0
+) {
+  alert('Please select a valid category.');
+  return;
+}
+
+  if (!Number.isFinite(price) || price <= 0) {
+    alert('Please enter a valid price greater than zero.');
+    return;
+  }
+
+  // 2. Prepare product request
+  const request: ProductRequest = {
+    name,
+    categoryId,
+    price,
+    description,
+    legalId,
+  };
+
+  // 3. Prepare multipart form data
+  // 3. Prepare multipart form data
+const formData = new FormData();
+
+formData.append(
+  'product',
+  new Blob(
+    [JSON.stringify(request)],
+    { type: 'application/json' }
+  ),
+  'product.json'
+);
+
+// Add image only when a new image is selected
+if (this.selectedImage) {
+  formData.append('image', this.selectedImage);
+}
+
+// 4. Print payload before sending to backend
+console.log('========== PRODUCT REQUEST PAYLOAD ==========');
+console.log('Product JSON:', request);
+console.log('Product JSON String:', JSON.stringify(request, null, 2));
+
+console.log('Category ID:', request.categoryId);
+console.log('Price:', request.price);
+console.log('Selected Image:', this.selectedImage);
+
+console.log('FormData Entries:');
+formData.forEach((value, key) => {
+  console.log(key, value);
+});
+
+console.log('==============================================');
+
+// 5. Start saving
+this.saving = true;
+
+  // 4. Start saving
+  this.saving = true;
+
+  // 5. Decide between create and update
+  const isEditing = this.editingId !== null;
+
+  const request$ = isEditing
+    ? this.apiService.updateProduct(this.editingId!, formData)
+    : this.apiService.createProduct(formData);
+
+  // 6. Subscribe to backend response
+  request$.subscribe({
+
+    next: (savedProduct: ProductResponse) => {
+
+      console.log('Product saved successfully:', savedProduct);
+
+      // 7. Update local product list
+      const index = this.products.findIndex(
+        product => product.id === savedProduct.id
+      );
+
+      if (index !== -1) {
+        this.products[index] = savedProduct;
+      } else {
+        this.products.unshift(savedProduct);
+      }
+
+      // 8. Display success notification
+      this.notification.showSuccess(
+        isEditing
+          ? 'Product updated successfully.'
+          : 'Product created successfully.'
+      );
+
+      // 9. Reset UI
+      this.saving = false;
+      this.closeForm();
+
+      this.cdr.markForCheck();
+    },
+
+    error: (error) => {
+
+      console.error('Error saving product:', error);
+
+      this.saving = false;
+
+      this.cdr.markForCheck();
+
+      alert(
+        error.status === 409
+          ? 'This product already exists.'
+          : 'Unable to save product. Please check the backend and try again.'
+      );
+    }
+
+  });
+}
+
 
   // Activate or deactivate product
   toggleStatus(product: ProductResponse): void {

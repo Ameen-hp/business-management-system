@@ -150,7 +150,7 @@ export class CategoriesComponent implements OnInit {
         error: (error) => {
           console.error('Failed to update category:', error);
 
-          alert(error.error?.message || 'Unable to update category.');
+          this.notificationService.showError(error.error?.message || 'Unable to update category.');
 
           this.loading = false;
           this.cdr.markForCheck();
@@ -209,7 +209,7 @@ export class CategoriesComponent implements OnInit {
         : `Are you sure you want to delete the category "${category.name}"?`;
 
     if (category.productCount > 0) {
-      alert(message);
+      this.notificationService.showError(message);
       return;
     }
 
@@ -222,8 +222,7 @@ export class CategoriesComponent implements OnInit {
 
     this.apiService.deleteCategory(category.id).subscribe({
       next: () => {
-        alert(`Category "${category.name}" deleted successfully.`);
-
+        this.notificationService.showSuccess(`Category "${category.name}" deleted successfully.`);
         this.deletingCategoryId = null;
         this.loadCategories();
       },

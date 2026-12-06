@@ -394,7 +394,7 @@
                             </p>
                             @if (item.unitPrice != null) {
                               <p class="mt-1 text-sm text-slate-500">
-                                {{ item.unitPrice | currency: 'PKR ' }}
+                                {{ item.unitPrice | currency: '$' }}
                               </p>
                             }
                           </div>
@@ -415,7 +415,7 @@
                   <p class="text-xl font-bold sm:text-right">
                     {{
                       order.totalAmount != null
-                        ? (order.totalAmount | currency: 'PKR ')
+                        ? (order.totalAmount | currency: '$')
                         : 'Not available'
                     }}
                   </p>
